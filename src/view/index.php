@@ -71,6 +71,10 @@
             tallies[entry.id] = tallies[entry.id] || 0;
             tallies[entry.id] += response[entry.id] == "on" ? 1 : 0;
         }
+        if (entry.type == 'ranked-choice-voting') {
+            tallies[entry.id] = tallies[entry.id] || "";
+            tallies[entry.id] += response[entry.id] + "\n";
+        }        
 
         let colorbuf = "";
         if (thismeta.getColorClass) {
@@ -104,9 +108,99 @@
             buf = `<center>${tallies[entry.id] || 0}/${total}</center>`
         }
 
+
+        if (entry.type == 'ranked-choice-voting') {
+            
+
+            
+            const ids = entry.options.map((option)=>option.id);
+            const id2Caption = entry.options.reduce((acc, option) => {
+                acc[option.id] = option.caption;
+                return acc;
+            }, {});
+            
+            const [winner,explain] = instantRunoffVoting(ids,tallies[entry.id],id2Caption);
+            buf = winner;
+            
+            document.getElementById('rcv-results').innerHTML += `<pre>${explain}</pre>`;
+        }
+        
+
+
         return thismeta.tableshow ? `<th>${buf}</th>` : ""
     }
 
+
+
+function instantRunoffVoting(ids, tallies, id2Caption) {
+    
+    let explainer = "";
+    
+    // Step 1: Parse tallies into an array of votes
+    const votes = tallies.trim().split('\n').map(vote => vote.split(','));
+    
+    let remainingCandidates = [...ids];
+    let round = 0;
+
+    // Function to count first-choice votes
+    function countVotes(votes, candidates) {
+        const voteCount = {};
+        for (const candidate of candidates) {
+            voteCount[candidate] = 0;
+        }
+
+        // Count first-choice votes for remaining candidates
+        for (const vote of votes) {
+            const firstChoice = vote.find(vote => candidates.includes(vote));
+            if (firstChoice) {
+                voteCount[firstChoice]++;
+            }
+        }
+        return voteCount;
+    }
+
+    // Function to find the candidate(s) with the least votes
+    function findLowestCandidates(voteCount) {
+        const minVotes = Math.min(...Object.values(voteCount));
+        return Object.keys(voteCount).filter(candidate => voteCount[candidate] === minVotes);
+    }
+
+    while (true) {
+        explainer += `Round ${++round}\n`;
+        const voteCount = countVotes(votes, remainingCandidates);
+        explainer += "Vote count:" + Object.keys(voteCount).sort((a,b)=>voteCount[b]-voteCount[a]).map(id=>`${id2Caption[id]}(${voteCount[id]})`).join(", ")+"\n";
+
+        // Step 2: Check if any candidate has more than 50% of votes
+        const totalVotes = Object.values(voteCount).reduce((sum, count) => sum + count, 0);
+        for (const candidate in voteCount) {
+            if (voteCount[candidate] > totalVotes / 2) {
+                explainer += `${id2Caption[candidate]} wins with more than 50% of the votes!\n`;
+                return [id2Caption[candidate],explainer];
+            }
+        }
+
+        // Step 3: If no candidate has more than 50%, eliminate the lowest vote getter(s)
+        const lowestCandidates = findLowestCandidates(voteCount);
+
+        // Step 4: If there's a tie between two candidates left, return the tie
+        if (remainingCandidates.length === 2 && lowestCandidates.length === 2) {
+            explainer += `It's a tie between ${id2Caption[remainingCandidates[0]]} and ${id2Caption[remainingCandidates[1]]}!\n`;
+            return [
+                    `tie: ${id2Caption[remainingCandidates[0]]} and ${id2Caption[remainingCandidates[1]]}`,
+                explainer];
+        }
+
+        // Step 5: Eliminate the lowest vote getter(s)
+        remainingCandidates = remainingCandidates.filter(candidate => !lowestCandidates.includes(candidate));
+        
+        // Step 6: Redistribute votes of eliminated candidates to their next preferences
+        votes.forEach(vote => {
+            vote = vote.filter(choice => remainingCandidates.includes(choice));
+        });
+
+        explainer += `Removing candidate ${ lowestCandidates.map(id=>id2Caption[id]).join(", ")} and transferring votes\n`;
+    }
+}
 
 
 
@@ -187,6 +281,12 @@ printTop();
     <h1 id="polltitle"></h1>
 <form method="POST" action="../delete/">
     <table id="results"></table>
+    <br><br>
+    <div id="rcv-results">
+    
+    </div>
+    
+    
    <br><br> <details>
         <summary onclick="toggleDeletes(this.parentElement.open)">admin mode</summary>
         <br><br>

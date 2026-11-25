@@ -21,6 +21,10 @@ if (empty($_GET)) {
         <button>make a new poll</button>
     </form>
 
+    <h2>Overview video:</h2>
+    <iframe width="560" height="315" src="https://www.youtube.com/embed/xBJH-UT6ISw?si=R-w4dFD2z-4v_swZ" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+
     <br><br><i><a href="https://github.com/kirkjerk/polling">view on github</a></i>
 
 <?php
@@ -33,13 +37,14 @@ if (empty($_GET)) {
         print "Can't find the poll $safefilename, sorry";
         die;
     }
-
-
-    if ($guts["closed"]) {
+    
+    
+    if($guts["closed"]) {
         print "Poll is closed!";
         die;
-    }
+    } 
     print "<script>window.poll = " . json_encode($guts) . ";document.addEventListener('DOMContentLoaded', ()=>redrawPoll(true));</script>";
+    
 }
 
 ?>

@@ -1,10 +1,10 @@
 function escapeHtml(value) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+  return value ? value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") : "";
+    
+}
+
+function nl2br(value){
+     return value ? value.replace(/\n/g,"<br>\n") : "";  
 }
 function generateRandomId(length = 8) {
   const characters = "abcdefghijklmnopqrstuvwxyz";
@@ -35,7 +35,7 @@ const meta = {
       `<textarea placeholder="Information Text" onInput="updateText('${
         entry.id
       }', this.value)">${escapeHtml(entry.text)}</textarea>`,
-    display: (entry, type) => `${entry.text || entry.type}`,
+    display: (entry, type) => `${nl2br(entry.text) || entry.type}`,
     skeleton: { text: "" },
     tableshow: null,
   },
@@ -74,6 +74,45 @@ const meta = {
     skeleton: { caption: "" },
     tableshow: (val) => replaceNewlines(escapeHtml(val)),
   },
+  
+  "ranked-choice-voting": {
+    edit: (entry, type) => `
+            <input placeholder="Caption" value="${escapeHtml(
+              entry.caption
+            )}" onInput="updateHeading('${entry.id}', this.value)">
+                        <ul id="list-${entry.id}">${getRadioEdits(
+      entry,true
+    )}</ul><br><button onClick="addRCVItem('${
+      entry.id
+    }')">add choice</button>`,
+    display: (entry, type) => {
+        const keystring = entry.options.map(option=>option.id).join(",");
+        
+      return `<fieldset class='rcv-group'><label>${entry.caption || entry.type}
+      <br><input id="rcv-input-${entry.id}" name="${entry.id}" value="${keystring}">
+      </label><br>
+      <table>
+      <tbody id="rcv-table-${entry.id}">
+      ${entry.options
+        .map(
+          (item) =>
+            `<tr>
+                <th class="drag-handle"><span >&#x2630;</span> </th>
+                <td>${item.caption}</td>
+            </tr>`
+        )
+        .join("")}
+        </tbody>
+        </table>
+        </fieldset>` },
+    skeleton: {
+      caption: "",
+      options: [{ id: "bbbbb", caption: ""}],
+    },
+    tableshow: (val, entry) => showRSVList(val, entry),
+    getColorClass: true,
+  },
+  
   "radio-buttons": {
     edit: (entry, type) => `
             <input placeholder="Caption" value="${escapeHtml(
@@ -164,13 +203,27 @@ function lookupRadioValue(val, entry) {
   const match = entry?.options?.find((option) => option.id === val);
   return match?.caption || "???";
 }
+// val is comma delim'd list of ids, so use them to look up option and glue together caption
+function showRSVList(val, entry) {
+  if (!val) return "???";
+  const ids = val.split(","); // Split the comma-delimited list of ids
+  const captions = ids
+    .map((id) => {
+      const match = entry?.options?.find((option) => option.id === id);
+      return match?.caption || "???";
+    })
+    .join("<br>\n"); // Join the captions back into a comma-delimited list
+
+  return captions;
+}
+
 
 function domForEditorEntry(entry) {
   const funk = meta[entry.type]?.edit;
   if (funk) return funk(entry, entry.type);
 }
 
-function getRadioEdits(entry) {
+function getRadioEdits(entry, skipColor) {
   return entry?.options
     ?.map(
       (item, i) => `<li><input value="${escapeHtml(item.caption)}" 
@@ -179,14 +232,13 @@ function getRadioEdits(entry) {
             <button onClick="deleteRadioItem('${entry.id}','${
         item.id
       }')">x</button>
-            ${getColorPickerLink(entry.id, item.id, item.color)}
+            ${ skipColor ? "" : getColorPickerLink(entry.id, item.id, item.color)}
             `
     )
     .join("");
 }
 function addRadioItem(id) {
   const entry = window.poll.entries[findEntryIndexById(id)];
-  console.log(entry);
   entry.options.push({
     id: generateRandomId(),
     caption: "",
@@ -195,6 +247,23 @@ function addRadioItem(id) {
   redrawEditorAndPoll();
   redrawPoll();
 }
+
+function addRCVItem(id) {
+  const entry = window.poll.entries[findEntryIndexById(id)];
+  
+  const optid = generateRandomId();
+  entry.options.push({
+    id : optid,
+    caption: "",
+  });
+ 
+  redrawEditorAndPoll();
+  redrawPoll();
+  console.log(entry);
+}
+
+
+
 function deleteRadioItem(id, itemid) {
   const entry = window.poll.entries[findEntryIndexById(id)];
   //console.log(entry);
@@ -218,7 +287,7 @@ function findEntryIndexById(id) {
   return window.poll.entries.findIndex((entry) => entry.id === id);
 }
 function updateEntryFieldById(id, field, value) {
-  console.log(id, field, value);
+  // console.log(id, field, value);
   const index = findEntryIndexById(id);
   if (index !== -1) {
     window.poll.entries[index][field] = value;
@@ -239,7 +308,7 @@ function makeWrapper(guts, i) {
   return `<div id="entry_${i}">${guts}</div>`;
 }
 
-function addEntry(entryType) {
+/*function addEntry(entryType) {
   let newId = generateRandomId();
 
   while (findEntryIndexById(newId) !== -1) {
@@ -254,7 +323,35 @@ function addEntry(entryType) {
 
   window.poll.entries.push(newEntry);
   redrawEditorAndPoll();
+}*/
+
+function addEntry(entryType) {
+  let newId = generateRandomId();
+
+  while (findEntryIndexById(newId) !== -1) {
+    newId = generateRandomId();
+  }
+
+  const skeleton = meta[entryType].skeleton;
+
+  // Deep copy the skeleton
+  const newEntry = {
+    id: newId,
+    type: entryType,
+    ...JSON.parse(JSON.stringify(skeleton)),
+  };
+
+  // If it has options (like radio-buttons), give each a unique id
+  if (Array.isArray(newEntry.options)) {
+    newEntry.options.forEach((opt) => {
+      opt.id = generateRandomId();
+    });
+  }
+
+  window.poll.entries.push(newEntry);
+  redrawEditorAndPoll();
 }
+
 
 let sortable;
 
@@ -269,7 +366,11 @@ function redrawEditorAndPoll() {
                         <td><b>${entry.type}:</b><br>${domForEditorEntry(
       entry
     )}</td>
-                        <td><button onClick="deleteEntry(${i})">delete</button></td>
+                        <td>
+                            <button onClick="deleteEntry(${i})">delete</button>
+                            <br><br>
+                            <button onClick="duplicateEntry(${i})">copy</button>
+                        </td>
             
                     </tr>`;
   });
@@ -279,7 +380,7 @@ function redrawEditorAndPoll() {
   editor.innerHTML = html;
 
   if (sortable && sortable.destroy) {
-    console.log("boom!");
+    console.log("destroy old main sortable");
     sortable.destroy();
   }
 
@@ -321,12 +422,55 @@ function deleteEntry(i) {
   window.poll.entries.splice(i, 1);
   redrawEditorAndPoll();
 }
+function duplicateEntry(i) {
+  const newEntry = JSON.parse(JSON.stringify(window.poll.entries[i]));
+  newEntry.id = generateRandomId();
+  window.poll.entries.push(newEntry);
+  redrawEditorAndPoll();
+}
+
+
+let rcvSortables = [];
 
 function redrawPoll(skipGuts) {
   const polldom = document.getElementById("poll");
-  polldom.innerHTML = window.poll.entries
+  polldom.innerHTML = 
+  //`<pre>${JSON.stringify(window.poll.entries,null,' ')}</pre>` + 
+    window.poll.entries
     .map((entry, i) => pollEntry(entry, i))
     .join("<br><br>");
+    
+    
+    // do all the rank choice voting draggable/sortables...
+    
+  rcvSortables.forEach((sorter) => sorter.destroy());
+
+    rcvSortables = [];
+  
+    const rcvEntries = window.poll.entries.filter((entry)=>
+            entry.type == 'ranked-choice-voting'
+        );
+    rcvEntries.forEach((entry)=>{
+          const sorter = new Sortable(document.getElementById(`rcv-table-${entry.id}`), {
+            animation: 150, // Animation speed (milliseconds)
+            handle: ".drag-handle",
+            onEnd: function (evt) {
+                const input = document.getElementById(`rcv-input-${entry.id}`);
+                
+                const oldKeys = input.value.split(",");
+                oldKeys.splice(
+                    evt.newIndex,
+                    0,
+                    oldKeys.splice(evt.oldIndex, 1)[0]);
+                input.value = oldKeys.join(",");
+                
+            },
+        });
+        rcvSortables.push(sorter);
+    });
+    console.log('rcvEntries',rcvEntries);
+    
+    
   const guts = JSON.stringify(poll, null, " ");
 
   if (!skipGuts) {
