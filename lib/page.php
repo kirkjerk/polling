@@ -13,9 +13,9 @@ function print_top(string $title = ''): void
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= h($title) ?></title>
-    <link rel="stylesheet" href="<?= $base ?>css/style.css">
+    <link rel="stylesheet" href="<?= $base ?>css/polling.css">
     <script src="<?= $base ?>js/Sortable.min.js"></script>
-    <script src="<?= $base ?>js/polling.js"></script>
+    <script src="<?= $base ?>js/questions.js"></script>
 </head>
 <body>
 <div class="content">

@@ -1,5 +1,5 @@
 // Results table for view/. Expects globals `poll` and `results` (set by the page)
-// and `questionTypes` / `escapeHtml` from polling.js.
+// and `questionTypes` / `escapeHtml` from questions.js.
 
 function showResults() {
   const table = document.getElementById("results");
