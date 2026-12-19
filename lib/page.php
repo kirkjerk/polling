@@ -1,0 +1,41 @@
+<?php
+// Page chrome shared by every HTML page.
+
+function print_top(string $title = ''): void
+{
+    global $CONFIG;
+    $base = h(base_path());
+    $title = $title !== '' ? "$title · " . $CONFIG['app_name'] : $CONFIG['app_name'];
+?>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= h($title) ?></title>
+    <link rel="stylesheet" href="<?= $base ?>css/style.css">
+    <script src="<?= $base ?>js/Sortable.min.js"></script>
+    <script src="<?= $base ?>js/polling.js"></script>
+</head>
+<body>
+<div class="content">
+<?php
+}
+
+function print_footer(): void
+{
+    $home = h(app_url());
+    $label = h(preg_replace('#^https?://#', '', rtrim(app_url(), '/')));
+    echo "<footer><i>Make your own poll or survey at <a href=\"$home\">$label</a></i></footer>\n";
+    echo "</div>\n</body>\n</html>\n";
+}
+
+// Print a message page and stop.
+function bail(string $message, int $status = 200): void
+{
+    http_response_code($status);
+    print_top();
+    echo '<p>' . h($message) . "</p>\n";
+    print_footer();
+    exit;
+}

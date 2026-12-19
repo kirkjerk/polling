@@ -1,0 +1,8 @@
+# runtime data (JSON storage) — never committed
+data/*
+!data/.gitkeep
+
+# local config / secrets
+config.local.php
+
+.DS_Store

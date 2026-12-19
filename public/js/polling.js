@@ -1,10 +1,15 @@
 function escapeHtml(value) {
-  return value ? value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") : "";
+  return value || value === 0 ? String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") : "";
     
 }
 
 function nl2br(value){
-     return value ? value.replace(/\n/g,"<br>\n") : "";  
+     return value ? value.replace(/\n/g,"<br>\n") : "";
+}
+
+// Turn bare http(s) URLs into links. Run it on already-escaped text.
+function linkify(escaped) {
+  return escaped.replace(/https?:\/\/[^\s<]+/g, (url) => `<a href="${url}" target="_blank" rel="noopener">${url}</a>`);
 }
 function generateRandomId(length = 8) {
   const characters = "abcdefghijklmnopqrstuvwxyz";
@@ -26,7 +31,7 @@ const meta = {
       `<input placeholder="Header Text" value="${escapeHtml(
         entry.caption
       )}" onInput="updateHeading('${entry.id}', this.value)">`,
-    display: (entry, type) => `<h2>${entry.caption || entry.type}</h2>`,
+    display: (entry, type) => `<h2>${escapeHtml(entry.caption) || entry.type}</h2>`,
     skeleton: { caption: "" },
     tableshow: null,
   },
@@ -35,7 +40,7 @@ const meta = {
       `<textarea placeholder="Information Text" onInput="updateText('${
         entry.id
       }', this.value)">${escapeHtml(entry.text)}</textarea>`,
-    display: (entry, type) => `${nl2br(entry.text) || entry.type}`,
+    display: (entry, type) => `${linkify(nl2br(escapeHtml(entry.text))) || entry.type}`,
     skeleton: { text: "" },
     tableshow: null,
   },
@@ -51,7 +56,7 @@ const meta = {
                           entry.id
                         }',this.checked)">Required</label>`,
     display: (entry, type) =>
-      `<label>${entry.caption || entry.type}<br><input ${
+      `<label>${escapeHtml(entry.caption) || entry.type}<br><input ${
         entry.required ? "required" : ""
       } name=${entry.id}></label>`,
     skeleton: { caption: "" },
@@ -68,7 +73,7 @@ const meta = {
                           entry.id
                         }',this.checked)">Required</label>`,
     display: (entry, type) =>
-      `<label>${entry.caption || entry.type}<br><textarea ${
+      `<label>${escapeHtml(entry.caption) || entry.type}<br><textarea ${
         entry.required ? "required" : ""
       } name=${entry.id}></textarea>`,
     skeleton: { caption: "" },
@@ -88,7 +93,7 @@ const meta = {
     display: (entry, type) => {
         const keystring = entry.options.map(option=>option.id).join(",");
         
-      return `<fieldset class='rcv-group'><label>${entry.caption || entry.type}
+      return `<fieldset class='rcv-group'><label>${escapeHtml(entry.caption) || entry.type}
       <br><input id="rcv-input-${entry.id}" name="${entry.id}" value="${keystring}">
       </label><br>
       <table>
@@ -98,7 +103,7 @@ const meta = {
           (item) =>
             `<tr>
                 <th class="drag-handle"><span >&#x2630;</span> </th>
-                <td>${item.caption}</td>
+                <td>${escapeHtml(item.caption)}</td>
             </tr>`
         )
         .join("")}
@@ -124,10 +129,10 @@ const meta = {
       entry.id
     }')">add choice</button>`,
     display: (entry, type) =>
-      `<fieldset class='radiogroup'><label>${entry.caption || entry.type}</label><br>${entry.options
+      `<fieldset class='radiogroup'><label>${escapeHtml(entry.caption) || entry.type}</label><br>${entry.options
         .map(
           (item) =>
-            `<label class='${item.color}'><input type='radio' name='${entry.id}' value='${item.id}'>${item.caption}</label>`
+            `<label class='${escapeHtml(item.color)}'><input type='radio' name='${entry.id}' value='${item.id}'>${escapeHtml(item.caption)}</label>`
         )
         .join("")}
         </fieldset>`,
@@ -145,7 +150,7 @@ const meta = {
             )}" onInput="updateHeading('${entry.id}', this.value)">`,
     display: (entry, type) =>
       `<label><input type="checkbox" name="${entry.id}">${
-        entry.caption || entry.type
+        escapeHtml(entry.caption) || entry.type
       }</label>`,
     skeleton: { caption: "", options: [] },
     tableshow: (val) => (val == "on" ? "<center>X</center>" : ""),
@@ -153,7 +158,7 @@ const meta = {
 };
 
 function getColorPickerLink(entryId, itemId, color) {
-  return `<a href="#" onclick="makeColorPicker('${entryId}', '${itemId}'); return false;" class="colorLink ${color}">color</a>`;
+  return `<a href="#" onclick="makeColorPicker('${entryId}', '${itemId}'); return false;" class="colorLink ${escapeHtml(color)}">color</a>`;
 }
 
 function makeColorPicker(entryId, itemId) {
@@ -201,7 +206,7 @@ function selectColor(entryId, itemId, color) {
 function lookupRadioValue(val, entry) {
   //console.log(val,entry);
   const match = entry?.options?.find((option) => option.id === val);
-  return match?.caption || "???";
+  return escapeHtml(match?.caption) || "???";
 }
 // val is comma delim'd list of ids, so use them to look up option and glue together caption
 function showRSVList(val, entry) {
@@ -210,7 +215,7 @@ function showRSVList(val, entry) {
   const captions = ids
     .map((id) => {
       const match = entry?.options?.find((option) => option.id === id);
-      return match?.caption || "???";
+      return escapeHtml(match?.caption) || "???";
     })
     .join("<br>\n"); // Join the captions back into a comma-delimited list
 
@@ -259,10 +264,7 @@ function addRCVItem(id) {
  
   redrawEditorAndPoll();
   redrawPoll();
-  console.log(entry);
 }
-
-
 
 function deleteRadioItem(id, itemid) {
   const entry = window.poll.entries[findEntryIndexById(id)];
@@ -468,7 +470,6 @@ function redrawPoll(skipGuts) {
         });
         rcvSortables.push(sorter);
     });
-    console.log('rcvEntries',rcvEntries);
     
     
   const guts = JSON.stringify(poll, null, " ");
