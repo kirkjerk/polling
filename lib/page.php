@@ -12,6 +12,13 @@ function print_top(string $title = ''): void
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>
+        // Stop iPhones and iPads zooming in when you tap a text field. They still allow pinch
+        // zoom with this set, but Android doesn't, so it's only for Apple's touch devices.
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) {
+            document.querySelector('meta[name=viewport]').content += ', maximum-scale=1';
+        }
+    </script>
     <title><?= h($title) ?></title>
     <link rel="stylesheet" href="<?= $base ?>css/polling.css">
     <script src="<?= $base ?>js/Sortable.min.js"></script>
