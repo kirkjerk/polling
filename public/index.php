@@ -8,8 +8,16 @@ if ($name === '') {
     $mine = my_polls();
     print_top();
 ?>
+    <h1>The quickest way to set up an online poll or survey</h1>
+
+    <p>No account or signup needed! Just pick a poll name and an admin password, add the questions, and share the link.</p>
+
+    <form action="new/" method="GET">
+        <button class="primary">Make a new poll</button>
+    </form>
+
 <?php if ($mine): ?>
-    <h1>My polls</h1>
+    <h2>My polls</h2>
     <?php foreach ($mine as $pollname => $poll):
         $pollname = (string) $pollname;
         $count = count(load_results($pollname)); ?>
@@ -27,19 +35,7 @@ if ($name === '') {
     <p><small>These are the polls you've made or unlocked in this browser. Locking one takes it off the list until you enter its password again.</small></p>
 <?php endif; ?>
 
-    <?php $h = $mine ? 'h2' : 'h1'; // smaller if it's below "My polls" ?>
-    <<?= $h ?>>The quickest way to set up an online poll or survey</<?= $h ?>>
-
-    <p>No account or signup needed! Just pick a poll name and an admin password, add the questions, and share the link.</p>
-
-    <form action="new/" method="GET">
-        <button class="primary">Make a new poll</button>
-    </form>
-
-    <h2>Overview video:</h2>
-    <iframe width="560" height="315" src="https://www.youtube.com/embed/xBJH-UT6ISw?si=R-w4dFD2z-4v_swZ" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-
-    <br><br><i><a href="https://github.com/kirkjerk/polling">view on github</a></i>
+    <p><i><a href="https://github.com/kirkjerk/polling">view on github</a></i></p>
 <?php
     print_footer();
     exit;

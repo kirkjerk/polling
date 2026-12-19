@@ -65,9 +65,6 @@ header a:hover {
   display: flex;
   align-items: center;
 }
-iframe {
-  max-width: 100%;
-}
 
 #poll {
   max-width: 600px;
