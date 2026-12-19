@@ -7,6 +7,11 @@ a {
   color: black;
 }
 .content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+iframe {
+  max-width: 100%;
 }
 
 #poll {
@@ -15,8 +20,8 @@ a {
   display:inline-block;
   
 }
-#poll.preview {
-    border:1px dashed #666;
+.question {
+  margin-bottom: 24px;
 }
 
 label.summary {
@@ -25,31 +30,59 @@ label.summary {
     justify-content:space-between;
 }
 
-#metaTable {
-  td {
-    padding: 4px;
-    margin: 4px;
-  }
-  tr {
-    background-color: #eee;
-  }
-}
-
-#addNews {
-  padding: 8px;
-  a {
-    background-color: #ccc;
-    padding: 6px;
-    margin: 4px;
-    border-radius: 10px;
-  }
-}
-
-.splitzones {
+/* editor (edit/) */
+.card {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
   align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  margin-bottom: 4px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background-color: white;
+  cursor: pointer;
+}
+.card:hover {
+  border-color: #888;
+}
+.card.open {
+  border: 2px solid #333;
+  background-color: #f4f4f4;
+  cursor: auto;
+}
+.cardbody {
+  flex: 1;
+  min-width: 0;
+}
+.cardbody h2 {
+  margin: 0;
+}
+.open .cardbody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.open input:not([type=checkbox]),
+.open textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 16px; /* smaller makes iPhones zoom in */
+}
+.option {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+}
+#adders button {
+  margin: 2px;
+}
+
+.ranking li {
+  padding: 6px;
+  margin-bottom: 2px;
+  border: 1px solid #ccc;
 }
 
 .radiogroup {
@@ -65,6 +98,7 @@ label.summary {
 
 .drag-handle {
   padding: 2px;
+  touch-action: none;
   cursor: grab; /* Changes the cursor to indicate movability */
 
   user-select: none; /* Prevents text selection */
@@ -74,10 +108,6 @@ label.summary {
 .drag-handle:hover,
 .drag-handle:active {
   cursor: grabbing;
-}
-
-#addNews {
-  max-width: 400px;
 }
 
 .red {
@@ -154,13 +184,6 @@ label.summary {
   background-color: #ec407a; /* Subtle magenta */
   color: white;
 }
-.colorLink {
-  padding: 2px;
-}
-.colorSquare {
-width:50px; height:50px; cursor:pointer;
-}
-
 footer {
     margin-top:48px;   
 }

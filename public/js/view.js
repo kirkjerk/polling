@@ -1,5 +1,5 @@
 // Results table for view/. Expects globals `poll` and `results` (set by the page)
-// and `meta` / `escapeHtml` from polling.js.
+// and `questionTypes` / `escapeHtml` from polling.js.
 
 function showResults() {
   const table = document.getElementById("results");
@@ -24,16 +24,16 @@ function showResults() {
 }
 
 function getMetaForEntry(entry) {
-  return meta[entry.type] || {};
+  return questionTypes[entry.type] || {};
 }
 
 function getHeaderForEntry(entry) {
-  return getMetaForEntry(entry).tableshow ? `<th>${escapeHtml(entry.caption)}</th>` : "";
+  return getMetaForEntry(entry).result ? `<th>${escapeHtml(entry.caption)}</th>` : "";
 }
 
 function getResponseForEntry(entry, response, tallies) {
   const thismeta = getMetaForEntry(entry);
-  if (!thismeta.tableshow) return "";
+  if (!thismeta.result) return "";
   const val = response[entry.id];
 
   if (entry.type == "radio-buttons") {
@@ -49,17 +49,17 @@ function getResponseForEntry(entry, response, tallies) {
   }
 
   let colorClass = "";
-  if (thismeta.getColorClass) {
+  if (entry.type == "radio-buttons") {
     const picked = (entry.options || []).find((option) => option.id == val);
     colorClass = picked?.color || "";
   }
 
-  return `<td class="${escapeHtml(colorClass)}">${thismeta.tableshow(val, entry)}</td>`;
+  return `<td class="${escapeHtml(colorClass)}">${thismeta.result(val, entry)}</td>`;
 }
 
 function getTalliesForEntry(entry, tallies, total) {
   const thismeta = getMetaForEntry(entry);
-  if (!thismeta.tableshow) return "";
+  if (!thismeta.result) return "";
   let buf = "";
 
   if (entry.type == "radio-buttons") {

@@ -33,14 +33,12 @@ if (!empty($poll['closed'])) bail('Poll is closed!');
 
 print_top();
 ?>
-<script>
-    window.poll = <?= js_json(public_poll($poll)) ?>;
-    document.addEventListener('DOMContentLoaded', () => redrawPoll(true));
-</script>
-
 <form method="POST" action="record/">
     <input type="hidden" name="_id" value="<?= h($name) ?>">
     <div id="poll"></div>
     <br><br><button>Submit Response</button>
 </form>
+<script>
+    drawPoll(<?= js_json($poll['entries'] ?? []) ?>);
+</script>
 <?php print_footer();
