@@ -164,3 +164,18 @@ width:50px; height:50px; cursor:pointer;
 footer {
     margin-top:48px;   
 }
+
+/* results table (view/) */
+.results {
+  border-collapse: collapse;
+}
+.results,
+.results th,
+.results td {
+  border: 1px solid black;
+  padding: 8px;
+  text-align: left;
+}
+.results .delete {
+  display: none; /* shown by toggleDeletes() in admin mode */
+}
