@@ -53,15 +53,18 @@ print_top("results: $name");
 
 <?php if (!empty($poll['comments'])): ?>
 <dialog id="commentbox" aria-labelledby="commenttitle">
-    <h2 id="commenttitle">Comments</h2>
+    <div class="dialoghead">
+        <h2 id="commenttitle">Comments</h2>
+        <button type="button" id="closecomments" class="closebutton" aria-label="close">&times;</button>
+    </div>
     <div id="commentlist"></div>
+    <button type="button" id="addcomment">Add comment</button>
     <form id="commentform">
         <p><label class="field">Your name (optional)<input name="name" maxlength="60" autocomplete="name"></label></p>
         <p><label class="field">Add a comment<textarea name="text" rows="3" maxlength="2000" required></textarea></label></p>
         <p id="commenterror" class="error" role="alert"></p>
         <button class="primary">Post comment</button>
     </form>
-    <button type="button" id="closecomments" class="textbutton">Close</button>
 </dialog>
 <?php endif; ?>
 <?php print_footer();

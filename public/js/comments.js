@@ -19,8 +19,15 @@ function setUpComments() {
     evt.preventDefault();
     const form = evt.target;
     const ok = await sendComment({ name: form.elements.name.value, text: form.elements.text.value });
-    if (ok) form.elements.text.value = ""; // keep the name for the next one
+    if (!ok) return;
+    form.elements.text.value = ""; // keep the name for the next one
+    dialog.close();
   });
+
+  document.getElementById("addcomment").onclick = () => {
+    showCommentForm(true);
+    document.querySelector("#commentform [name=text]").focus();
+  };
 
   document.getElementById("commentlist").addEventListener("click", (evt) => {
     const id = evt.target.closest("[data-delete]")?.dataset.delete;
@@ -36,13 +43,22 @@ function commentButton(key) {
 }
 
 function openComments(key) {
+  const text = document.querySelector("#commentform [name=text]");
+  if (key !== commentKey) text.value = ""; // don't carry a half-written comment to another row
   commentKey = key;
+  showCommentForm(!comments[key]?.length || text.value !== "");
   const nameQuestion = poll.entries.find((q) => q.type === "text-input" && results[key][q.id]);
   document.getElementById("commenttitle").textContent =
     nameQuestion ? `Comments: ${results[key][nameQuestion.id]}` : "Comments";
   showCommentError("");
   drawComments();
   document.getElementById("commentbox").showModal();
+}
+
+// Either the comment form, or the "Add comment" button that brings it up.
+function showCommentForm(show) {
+  document.getElementById("commentform").hidden = !show;
+  document.getElementById("addcomment").hidden = show;
 }
 
 function drawComments() {
@@ -76,7 +92,10 @@ async function sendComment(fields) {
   if (answer.error) return false;
   comments[key] = answer.comments;
   document.querySelector(`[data-comments="${key}"]`).outerHTML = commentButton(key);
-  if (key === commentKey) drawComments();
+  if (key === commentKey) {
+    drawComments();
+    if (!answer.comments.length) showCommentForm(true);
+  }
   return true;
 }
 
