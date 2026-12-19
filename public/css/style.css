@@ -117,6 +117,9 @@ label.summary {
   width: 100%;
   margin-top: 12px;
 }
+.cardbuttons .iconbutton {
+  margin-left: -8px; /* line the icon up with the fields above */
+}
 .open input:not([type=checkbox]),
 .open textarea {
   width: 100%;

@@ -80,8 +80,8 @@ function editForm(q) {
   }
 
   return html + `<div class="cardbuttons">
-      <button type="button" class="primary" data-do="close">Done</button>
       <button type="button" class="iconbutton" data-do="delete">${icons.trash} Delete question</button>
+      <button type="button" class="primary" data-do="close">Done</button>
     </div>`;
 }
 
