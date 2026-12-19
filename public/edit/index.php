@@ -28,13 +28,18 @@ print_top($name !== '' ? "edit $name" : 'new poll');
 <p><a href="?copy=<?= h($name) ?>">copy this poll</a></p>
 <?php endif; ?>
 
-<p>This is how your poll will look. Tap a question to change it, or drag &#x2630; to move it.</p>
+<p>This is how your poll will look. Tap an item to change it, or drag &#x2630; to move it.</p>
 
 <div id="questions"></div>
-<div id="undo" role="status" hidden>Question deleted. <button type="button" class="textbutton">Undo</button></div>
+<div id="undo" role="status" hidden>Item deleted. <button type="button" class="textbutton">Undo</button></div>
 
-<h2>Add a question</h2>
-<div id="adders"></div>
+<button type="button" id="additem">+ Add item</button>
+
+<dialog id="picker" aria-labelledby="pickertitle">
+    <h2 id="pickertitle">Add item</h2>
+    <div id="samples"></div>
+    <button type="button" id="cancelpick" class="textbutton">Cancel</button>
+</dialog>
 
 <form id="saveform" action="../save/" method="POST">
     <input type="hidden" id="guts" name="guts">

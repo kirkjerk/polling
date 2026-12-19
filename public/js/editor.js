@@ -1,5 +1,5 @@
 // The poll editor. The page shows the poll as people will see it;
-// tapping a question opens that one (and only that one) for editing.
+// tapping an item opens that one (and only that one) for editing.
 
 const colors = [
   "white", "red", "orange", "yellow", "green", "blue", "indigo", "violet",
@@ -29,12 +29,7 @@ function startEditor(poll) {
     onEnd: (evt) => entries.splice(evt.newIndex, 0, entries.splice(evt.oldIndex, 1)[0]),
   });
 
-  const adders = document.getElementById("adders");
-  adders.innerHTML = Object.entries(questionTypes)
-    .map(([type, t]) => `<button type="button" data-type="${type}">+ ${t.label}</button>`).join("");
-  adders.addEventListener("click", (evt) => {
-    if (evt.target.dataset.type) addQuestion(evt.target.dataset.type);
-  });
+  setUpPicker();
 
   document.getElementById("saveform").addEventListener("submit", () => {
     document.getElementById("guts").value = JSON.stringify({ entries });
@@ -80,7 +75,7 @@ function editForm(q) {
   }
 
   return html + `<div class="cardbuttons">
-      <button type="button" class="iconbutton" data-do="delete">${icons.trash} Delete question</button>
+      <button type="button" class="iconbutton" data-do="delete">${icons.trash} Delete item</button>
       <button type="button" class="primary" data-do="close">Done</button>
     </div>`;
 }
@@ -108,6 +103,27 @@ function openQuestion(id) {
   card?.scrollIntoView({ block: "nearest" });
 }
 
+// The "Add item" button opens a dialog with an example of each type to choose from.
+function setUpPicker() {
+  const picker = document.getElementById("picker");
+  document.getElementById("additem").onclick = () => picker.showModal();
+  document.getElementById("cancelpick").onclick = () => picker.close();
+
+  document.getElementById("samples").innerHTML = Object.entries(questionTypes).map(([type, t]) =>
+    `<div class="sample" data-type="${type}">
+      <button type="button">${t.label}</button>
+      <div inert>${displayQuestion({ type, id: "sample", ...t.sample })}</div>
+    </div>`).join("");
+
+  picker.addEventListener("click", (evt) => {
+    if (evt.target === picker) return picker.close(); // the backdrop
+    const sample = evt.target.closest(".sample");
+    if (!sample) return;
+    picker.close();
+    addQuestion(sample.dataset.type);
+  });
+}
+
 function addQuestion(type) {
   const fields = questionTypes[type].fields;
   const q = { type, id: newId() };
@@ -118,7 +134,7 @@ function addQuestion(type) {
   openQuestion(q.id);
 }
 
-// Show "Question deleted. Undo" for 10 seconds. Only the latest delete can be undone.
+// Show "Item deleted. Undo" for 10 seconds. Only the latest delete can be undone.
 let undoTimer;
 function offerUndo(q, index) {
   const bar = document.getElementById("undo");

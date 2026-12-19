@@ -3,6 +3,7 @@
 // Each type has:
 //   label    what the editor calls it
 //   fields   what the editor lets you change: caption, text, required, options, colors
+//   sample   an example, shown when picking what to add
 //   display  HTML for the question as people taking the poll see it
 //   result   HTML for one answer in the results table (leave out if it has no answers)
 
@@ -10,18 +11,21 @@ const questionTypes = {
   heading: {
     label: "Heading",
     fields: ["caption"],
+    sample: { caption: "Band Night" },
     display: (q) => `<h2>${captionOf(q)}</h2>`,
   },
 
   "text-block": {
     label: "Text",
     fields: ["text"],
+    sample: { text: "Some details, or a link to https://kirk.is" },
     display: (q) => linkify(nl2br(escapeHtml(q.text))) || "Text",
   },
 
   "text-input": {
     label: "Short answer",
     fields: ["caption", "required"],
+    sample: { caption: "Your name" },
     display: (q) =>
       `<label>${captionOf(q)}<br><input name="${q.id}" ${q.required ? "required" : ""}></label>`,
     result: (val) => escapeHtml(val),
@@ -30,6 +34,7 @@ const questionTypes = {
   "large-text-input": {
     label: "Long answer",
     fields: ["caption", "required"],
+    sample: { caption: "Any comments?" },
     display: (q) =>
       `<label>${captionOf(q)}<br><textarea name="${q.id}" ${q.required ? "required" : ""}></textarea></label>`,
     result: (val) => nl2br(escapeHtml(val)),
@@ -38,6 +43,7 @@ const questionTypes = {
   "radio-buttons": {
     label: "Pick one",
     fields: ["caption", "options", "colors"],
+    sample: { caption: "Can you make it?", options: [{ id: "a", caption: "Yes", color: "green" }, { id: "b", caption: "No", color: "red" }] },
     display: (q) =>
       `<fieldset class="radiogroup"><legend>${captionOf(q)}</legend>` +
       q.options.map((o) =>
@@ -50,6 +56,7 @@ const questionTypes = {
   "check-box": {
     label: "Checkbox",
     fields: ["caption"],
+    sample: { caption: "I'll bring snacks" },
     display: (q) => `<label><input type="checkbox" name="${q.id}">${captionOf(q)}</label>`,
     result: (val) => (val == "on" ? "<center>X</center>" : ""),
   },
@@ -58,6 +65,7 @@ const questionTypes = {
   "ranked-choice-voting": {
     label: "Ranked choice",
     fields: ["caption", "options"],
+    sample: { caption: "Rank these", options: [{ id: "a", caption: "Pizza" }, { id: "b", caption: "Tacos" }] },
     display: (q) =>
       `<fieldset class="radiogroup"><legend>${captionOf(q)}</legend>
       <input type="hidden" name="${q.id}" value="${q.options.map((o) => o.id).join(",")}">
