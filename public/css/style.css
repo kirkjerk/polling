@@ -154,9 +154,8 @@ label.summary {
   color: white;
 }
 #additem {
-  width: 100%;
-  padding: 12px;
-  border-style: dashed;
+  display: block;
+  margin: 16px auto 0;
 }
 
 /* the "Add item" picker */
