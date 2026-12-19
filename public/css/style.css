@@ -16,9 +16,6 @@ iframe {
 
 #poll {
   max-width: 600px;
-  padding:4px;
-  display:inline-block;
-  
 }
 /* buttons: plain, .primary (the main thing to do), .textbutton, .iconbutton */
 button {
@@ -62,7 +59,59 @@ button.iconbutton:hover {
 }
 
 .question {
-  margin-bottom: 24px;
+  margin-bottom: 32px;
+  line-height: 1.4;
+}
+
+/* a question, as voters see it (also in the editor and the picker) */
+.caption {
+  display: block;
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+.caption small {
+  font-weight: normal;
+}
+.field {
+  display: block;
+}
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #999;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 16px;
+}
+.choices {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.choice input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.choice:has(:checked) {
+  border-color: black;
+  outline: 2px solid black;
 }
 
 label.summary {
@@ -219,10 +268,28 @@ label.summary {
 .sample h2 {
   font-size: 18px;
 }
-.sample input:not([type=radio], [type=checkbox]),
-.sample textarea {
-  width: 100%;
-  box-sizing: border-box;
+.sample .caption {
+  margin-bottom: 4px;
+  font-weight: normal;
+}
+.sample .choice,
+.sample .field input,
+.sample .field textarea,
+.sample .ranking .drag-handle {
+  padding: 3px 6px;
+  font-size: 13px;
+}
+.sample .choice,
+.sample .ranking li {
+  gap: 6px;
+  margin-bottom: 3px;
+}
+.sample .choice input {
+  width: 13px;
+  height: 13px;
+}
+.sample small {
+  display: none;
 }
 .sample .ranking {
   margin: 4px 0 0;
@@ -269,21 +336,23 @@ html:has(#savebar) {
   font-size: 16px;
 }
 
+.ranking {
+  padding-left: 28px;
+  margin: 8px 0 0;
+}
 .ranking li {
-  padding: 6px;
-  margin-bottom: 2px;
+  margin-bottom: 6px;
   border: 1px solid #ccc;
+  border-radius: 6px;
+  background-color: white;
 }
-
-.radiogroup {
- border:none;   
- padding: 0;
- display: block;
+.ranking li span {
+  display: inline-block;
+  max-width: calc(100% - 48px);
+  vertical-align: middle;
 }
-.radiogroup label {
-    width:100%;  
-    display: block;
-    margin-bottom:2px;
+.ranking .drag-handle {
+  padding: 10px 12px;
 }
 
 .drag-handle {

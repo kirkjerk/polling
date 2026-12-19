@@ -27,7 +27,7 @@ const questionTypes = {
     fields: ["caption", "required"],
     sample: { caption: "Your name" },
     display: (q) =>
-      `<label>${captionOf(q)}<br><input name="${q.id}" ${q.required ? "required" : ""}></label>`,
+      `<label class="field">${captionLine(q)}<input name="${q.id}" ${q.required ? "required" : ""}></label>`,
     result: (val) => escapeHtml(val),
   },
 
@@ -36,7 +36,7 @@ const questionTypes = {
     fields: ["caption", "required"],
     sample: { caption: "Any comments?" },
     display: (q) =>
-      `<label>${captionOf(q)}<br><textarea name="${q.id}" ${q.required ? "required" : ""}></textarea></label>`,
+      `<label class="field">${captionLine(q)}<textarea name="${q.id}" rows="4" ${q.required ? "required" : ""}></textarea></label>`,
     result: (val) => nl2br(escapeHtml(val)),
   },
 
@@ -45,9 +45,9 @@ const questionTypes = {
     fields: ["caption", "options", "colors"],
     sample: { caption: "Can you make it?", options: [{ id: "a", caption: "Yes", color: "green" }, { id: "b", caption: "No", color: "red" }] },
     display: (q) =>
-      `<fieldset class="radiogroup"><legend>${captionOf(q)}</legend>` +
+      `<fieldset class="choices"><legend class="caption">${captionOf(q)}</legend>` +
       q.options.map((o) =>
-        `<label class="${escapeHtml(o.color)}"><input type="radio" name="${q.id}" value="${o.id}">${escapeHtml(o.caption)}</label>`
+        `<label class="choice ${escapeHtml(o.color)}"><input type="radio" name="${q.id}" value="${o.id}"> ${escapeHtml(o.caption)}</label>`
       ).join("") +
       `</fieldset>`,
     result: (val, q) => optionCaption(q, val),
@@ -57,7 +57,7 @@ const questionTypes = {
     label: "Checkbox",
     fields: ["caption"],
     sample: { caption: "I'll bring snacks" },
-    display: (q) => `<label><input type="checkbox" name="${q.id}">${captionOf(q)}</label>`,
+    display: (q) => `<label class="choice"><input type="checkbox" name="${q.id}"> ${captionOf(q)}</label>`,
     result: (val) => (val == "on" ? "<center>X</center>" : ""),
   },
 
@@ -67,11 +67,12 @@ const questionTypes = {
     fields: ["caption", "options"],
     sample: { caption: "Rank these", options: [{ id: "a", caption: "Pizza" }, { id: "b", caption: "Tacos" }] },
     display: (q) =>
-      `<fieldset class="radiogroup"><legend>${captionOf(q)}</legend>
+      `<fieldset class="choices"><legend class="caption">${captionOf(q)}</legend>
       <input type="hidden" name="${q.id}" value="${q.options.map((o) => o.id).join(",")}">
+      <small>Drag into order, favorite first</small>
       <ol class="ranking">` +
       q.options.map((o) =>
-        `<li data-id="${o.id}"><span class="drag-handle">&#x2630;</span> ${escapeHtml(o.caption)}</li>`
+        `<li data-id="${o.id}"><span class="drag-handle">&#x2630;</span><span>${escapeHtml(o.caption)}</span></li>`
       ).join("") +
       `</ol></fieldset>`,
     result: (val, q) =>
@@ -99,6 +100,10 @@ function linkify(escaped) {
 // A question's caption, or its type's name if it doesn't have one yet.
 function captionOf(q) {
   return escapeHtml(q.caption || questionTypes[q.type].label);
+}
+
+function captionLine(q) {
+  return `<span class="caption">${captionOf(q)}${q.required ? " <small>(required)</small>" : ""}</span>`;
 }
 
 function optionCaption(q, id) {
