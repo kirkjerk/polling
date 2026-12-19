@@ -4,6 +4,16 @@ require __DIR__ . '/../../lib/bootstrap.php';
 $name = poll_name_from_query();
 $poll = load_poll($name); // null for a new poll; edit/?newname starts one with that name filled in
 
+// edit/?copy=somepoll starts a new poll with the same questions, but no name, password or responses
+$copyOf = '';
+if (is_string($_GET['copy'] ?? null) && $_GET['copy'] !== '') {
+    $copyOf = safe_name($_GET['copy']);
+    $poll = load_poll($copyOf);
+    if (!$poll) bail("Can't find the poll $copyOf, sorry", 404);
+    $poll['closed'] = false;
+    $name = '';
+}
+
 $pollToLoad = $poll
     ? public_poll($poll)
     : ['entries' => [['type' => 'heading', 'id' => 'aaaaaaaa', 'caption' => 'Your Title']]];
@@ -11,6 +21,12 @@ $pollToLoad = $poll
 print_top($name !== '' ? "edit $name" : 'new poll');
 ?>
 <h1><?= h($CONFIG['app_name']) ?></h1>
+
+<?php if ($copyOf !== ''): ?>
+<p>This is a new copy of <b><?= h($copyOf) ?></b>. Give it its own name and password below.</p>
+<?php elseif ($poll): ?>
+<p><a href="?copy=<?= h($name) ?>">copy this poll</a></p>
+<?php endif; ?>
 
 <p>This is how your poll will look. Tap a question to change it, or drag &#x2630; to move it.</p>
 
