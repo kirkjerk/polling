@@ -26,6 +26,7 @@ function startEditor(name, items) {
   const list = document.getElementById("questions");
   list.addEventListener("click", onClick);
   list.addEventListener("input", onInput);
+  list.addEventListener("keydown", onKey);
   new Sortable(list, {
     animation: 150,
     handle: ".move",
@@ -59,6 +60,7 @@ function showStatus(html) {
 
 // Saving goes to the "Poll saved!" page. If it fails, stay here with the edits intact.
 async function save() {
+  openQuestion(null);
   const checked = (id) => (document.getElementById(id).checked ? "1" : "");
   const body = new FormData();
   body.set("name", pollName);
@@ -97,6 +99,20 @@ function draw() {
       ${open ? "" : `<button type="button" class="iconbutton" data-do="open" aria-label="edit" title="edit">${icons.pencil}</button>`}
     </div>`;
   }).join("");
+
+  const options = document.querySelector(".card.open .options");
+  if (options) {
+    const q = entries.find((q) => q.id === openId);
+    new Sortable(options, {
+      animation: 150,
+      handle: ".drag-handle",
+      onEnd: (evt) => {
+        q.options.splice(evt.newIndex, 0, q.options.splice(evt.oldIndex, 1)[0]);
+        changed();
+        draw();
+      },
+    });
+  }
 }
 
 function editForm(q) {
@@ -111,11 +127,12 @@ function editForm(q) {
     html += `<textarea data-field="text" rows="4" placeholder="Text to show">${escapeHtml(q.text)}</textarea>`;
   }
   if (has("options")) {
-    html += q.options.map((o, i) => `<div class="option" data-index="${i}">
+    html += `<div class="options">` + q.options.map((o, i) => `<div class="option" data-index="${i}">
+        <span class="drag-handle" title="drag to move">&#x2630;</span>
         <input data-field="option" placeholder="Choice" value="${escapeHtml(o.caption)}">
         ${has("colors") ? colorSelect(o.color) : ""}
         <button type="button" class="iconbutton" data-do="deleteOption" aria-label="delete choice" title="delete choice">${icons.trash}</button>
-      </div>`).join("");
+      </div>`).join("") + `</div>`;
     html += `<button type="button" class="textbutton" data-do="addOption">+ add choice</button>`;
   }
   if (has("required")) {
@@ -143,7 +160,16 @@ function newId() {
   return id;
 }
 
+// Pressing Enter after the last choice leaves a blank one, so clear those out.
+// (If they're all blank, leave them: the item isn't filled in yet.)
+function dropBlankChoices() {
+  const q = entries.find((q) => q.id === openId);
+  const filled = (q?.options || []).filter((o) => o.caption.trim() !== "");
+  if (filled.length > 0) q.options = filled;
+}
+
 function openQuestion(id) {
+  dropBlankChoices();
   openId = id;
   draw();
   const card = document.querySelector(".card.open");
@@ -218,6 +244,29 @@ function onInput(evt) {
   }
 }
 
+// Enter in a choice goes to the next one, adding it if needed, so you can type a whole list.
+function onKey(evt) {
+  if (evt.key !== "Enter" || evt.isComposing || evt.target.dataset.field !== "option") return;
+  evt.preventDefault();
+  if (evt.target.value.trim() === "") return;
+
+  const q = entries.find((q) => q.id === openId);
+  const next = Number(evt.target.closest(".option").dataset.index) + 1;
+  if (q.options[next]?.caption === "") focusOption(next);
+  else addOption(q, next);
+}
+
+function addOption(q, index) {
+  q.options.splice(index, 0, newOption());
+  changed();
+  draw();
+  focusOption(index);
+}
+
+function focusOption(index) {
+  document.querySelectorAll(".card.open .option input")[index].focus();
+}
+
 function onClick(evt) {
   const card = evt.target.closest(".card");
   if (!card || evt.target.closest(".move")) return;
@@ -235,10 +284,7 @@ function onClick(evt) {
       openQuestion(null);
       return offerUndo(q, index);
     case "addOption":
-      q.options.push(newOption());
-      changed();
-      draw();
-      return [...document.querySelectorAll(".card.open .option input")].pop().focus();
+      return addOption(q, q.options.length);
     case "deleteOption":
       q.options.splice(evt.target.closest(".option").dataset.index, 1);
       changed();
