@@ -11,9 +11,9 @@ if ($name === '') {
 
     <p>The quickest way to setup an online poll or survey.</p>
 
-    <p>No account or signup needed! Just add the questions, pick a poll name, set an admin password, and get a shareable link.</p>
+    <p>No account or signup needed! Just pick a poll name and an admin password, add the questions, and share the link.</p>
 
-    <form action="edit/" method="GET">
+    <form action="new/" method="GET">
         <button class="primary">Make a new poll</button>
     </form>
 

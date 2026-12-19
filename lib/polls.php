@@ -3,6 +3,7 @@
 //
 // data/meta/<name>.json            { entries: [...], password, adminview, closed }
 // data/results/<name>/<id>.json    { <entryId>: value, ..., _time }
+// data/sessions/                   which polls each browser has unlocked (see unlock.php)
 //
 // This is the same layout the pre-Puckish version used, so old data copies straight in.
 
@@ -112,21 +113,30 @@ function clean_entries($entries): array
     return $out;
 }
 
-// Create a new poll or update an existing one.
-// Returns 'created', 'updated', or 'denied' (name taken / wrong password).
-function save_poll(string $name, string $pw, array $entries, bool $adminview, bool $closed): string
+// Returns false if the name is taken.
+function create_poll(string $name, string $pw, array $entries, bool $adminview): bool
 {
-    return with_lock(data_path('meta/.lock'), function () use ($name, $pw, $entries, $adminview, $closed) {
-        $old = load_poll($name);
-        if ($old && !check_poll_password($old, $pw)) return 'denied';
+    return with_lock(data_path('meta/.lock'), function () use ($name, $pw, $entries, $adminview) {
+        if (is_file(meta_path($name))) return false;
         write_json(meta_path($name), [
             'entries' => $entries,
             'password' => hash_poll_password($pw),
             'adminview' => $adminview,
-            'closed' => $closed,
+            'closed' => false,
         ]);
         if (!is_dir(results_dir($name))) mkdir(results_dir($name), 0775, true);
-        return $old ? 'updated' : 'created';
+        return true;
+    });
+}
+
+function update_poll(string $name, array $entries, bool $adminview, bool $closed): void
+{
+    with_lock(data_path('meta/.lock'), function () use ($name, $entries, $adminview, $closed) {
+        $poll = load_poll($name);
+        $poll['entries'] = $entries;
+        $poll['adminview'] = $adminview;
+        $poll['closed'] = $closed;
+        write_json(meta_path($name), $poll);
     });
 }
 

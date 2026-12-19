@@ -140,7 +140,8 @@ label.summary {
 }
 #undo {
   position: fixed;
-  bottom: 16px;
+  bottom: 80px; /* above the save bar */
+  z-index: 1;
   left: 50%;
   transform: translateX(-50%);
   padding: 4px 16px;
@@ -221,12 +222,30 @@ label.summary {
   margin: 4px 0 0;
   padding-left: 20px;
 }
-#saveform {
+#settings {
   margin-top: 40px;
   padding-top: 16px;
   border-top: 1px solid #ccc;
 }
-#saveform input:not([type=checkbox]) {
+#savebar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid #ccc;
+  background-color: white;
+}
+
+.links a {
+  margin-right: 16px;
+}
+.error {
+  color: #b00020;
+}
+.form input {
   width: 100%;
   max-width: 300px;
   box-sizing: border-box;

@@ -1,33 +1,17 @@
 <?php
 require __DIR__ . '/../../lib/bootstrap.php';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = safe_name(post_str('filename'));
-} else {
-    $name = poll_name_from_query();
-}
-
+$name = poll_name_from_query();
 $poll = load_poll($name);
 if (!$poll) bail('Sorry, could not find that poll', 404);
 
-// Admin-only results need the password (sent by POST from the form below).
+// view/?name&admin asks for the password even if the results are public
 if (!empty($poll['adminview'])) {
-    $ok = $_SERVER['REQUEST_METHOD'] === 'POST' && poll_password_ok($name, $poll, post_str('password'));
-    if (!$ok) {
-        print_top("results: $name");
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') echo "<p>Wrong password.</p>\n";
-?>
-        <form method="POST">
-            <p>Results are Admin Only</p>
-            <input type="hidden" name="filename" value="<?= h($name) ?>">
-            <label>admin password: <input type="password" name="password"></label>
-            <button>See Results</button>
-        </form>
-<?php
-        print_footer();
-        exit;
-    }
+    require_unlock($name, $poll, "view/?$name", 'Only the admin can see these results.');
+} elseif (isset($_GET['admin'])) {
+    require_unlock($name, $poll, "view/?$name", 'To manage these responses, enter the admin password.');
 }
+$unlocked = is_unlocked($name, $poll);
 
 print_top("results: $name");
 ?>
@@ -45,13 +29,16 @@ print_top("results: $name");
     <div id="rcv-results"></div>
 
     <br><br>
+<?php if ($unlocked): ?>
     <details>
-        <summary onclick="toggleDeletes(this.parentElement.open)">admin mode</summary>
-        <br><br>
-        You can select entries for deletion with checkboxes above or <a href="../edit/?<?= h($name) ?>">edit this poll</a><br><br>
+        <summary onclick="toggleDeletes(this.parentElement.open)">delete responses</summary>
+        <p>Tick the responses to delete in the table above.</p>
         <input name="filename" type="hidden" value="<?= h($name) ?>">
-        <label>password: <input type="password" name="password"></label>
-        <button>remove entries</button>
+        <button>Delete ticked responses</button>
     </details>
+    <p class="links"><a href="../edit/?<?= h($name) ?>">Edit this poll</a></p>
+<?php else: ?>
+    <p class="links"><a href="?<?= h($name) ?>&amp;admin">Admin</a></p>
+<?php endif; ?>
 </form>
 <?php print_footer();

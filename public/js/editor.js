@@ -14,11 +14,14 @@ const icons = {
   pencil: icon('<path d="M4 20l1-5L16 4l4 4L9 19z"/>'),
 };
 
-let entries = [];  // the poll's questions, in order
+let pollName = "";
+let entries = [];  // the poll's items, in order
+let unsaved = false;
 let openId = null; // id of the question being edited, if any
 
-function startEditor(poll) {
-  entries = poll.entries;
+function startEditor(name, items) {
+  pollName = name;
+  entries = items;
 
   const list = document.getElementById("questions");
   list.addEventListener("click", onClick);
@@ -26,16 +29,60 @@ function startEditor(poll) {
   new Sortable(list, {
     animation: 150,
     handle: ".move",
-    onEnd: (evt) => entries.splice(evt.newIndex, 0, entries.splice(evt.oldIndex, 1)[0]),
+    onEnd: (evt) => {
+      entries.splice(evt.newIndex, 0, entries.splice(evt.oldIndex, 1)[0]);
+      changed();
+    },
   });
 
   setUpPicker();
 
-  document.getElementById("saveform").addEventListener("submit", () => {
-    document.getElementById("guts").value = JSON.stringify({ entries });
+  document.getElementById("save").onclick = save;
+  document.getElementById("settings").onchange = changed;
+  window.addEventListener("beforeunload", (evt) => {
+    if (unsaved) evt.preventDefault(); // the browser asks "leave without saving?"
   });
 
   draw();
+}
+
+// ---- saving ----
+
+function changed() {
+  unsaved = true;
+  showStatus("Unsaved changes");
+}
+
+function showStatus(html) {
+  document.getElementById("savestatus").innerHTML = html;
+}
+
+async function save() {
+  const checked = (id) => (document.getElementById(id).checked ? "1" : "");
+  const body = new FormData();
+  body.set("name", pollName);
+  body.set("entries", JSON.stringify(entries));
+  body.set("adminview", checked("adminview"));
+  body.set("closed", checked("closed"));
+
+  unsaved = false; // anything typed while this is saving sets it again
+  showStatus("Saving...");
+  let error;
+  try {
+    const response = await fetch("../save/", { method: "POST", body });
+    error = (await response.json()).error;
+  } catch {
+    error = "Couldn't reach the server.";
+  }
+
+  if (error) {
+    unsaved = true;
+    showStatus(error === "locked"
+      ? `Not saved. <a href="" target="_blank">Unlock this poll again</a>, then come back and save.`
+      : `Not saved. ${escapeHtml(error)}`);
+  } else {
+    showStatus(unsaved ? "Unsaved changes" : "Saved");
+  }
 }
 
 // ---- drawing ----
@@ -131,6 +178,7 @@ function addQuestion(type) {
   if (fields.includes("text")) q.text = "";
   if (fields.includes("options")) q.options = [newOption(), newOption()];
   entries.push(q);
+  changed();
   openQuestion(q.id);
 }
 
@@ -142,6 +190,7 @@ function offerUndo(q, index) {
   bar.querySelector("button").onclick = () => {
     bar.hidden = true;
     entries.splice(index, 0, q);
+    changed();
     openQuestion(q.id);
   };
   clearTimeout(undoTimer);
@@ -154,6 +203,7 @@ function newOption() {
 
 // Typing goes straight into the question. No redraw, so the cursor stays put.
 function onInput(evt) {
+  changed();
   const el = evt.target;
   const q = entries.find((q) => q.id === openId);
   const option = q?.options?.[el.closest(".option")?.dataset.index];
@@ -180,14 +230,17 @@ function onClick(evt) {
       return openQuestion(null);
     case "delete":
       entries.splice(index, 1);
+      changed();
       openQuestion(null);
       return offerUndo(q, index);
     case "addOption":
       q.options.push(newOption());
+      changed();
       draw();
       return [...document.querySelectorAll(".card.open .option input")].pop().focus();
     case "deleteOption":
       q.options.splice(evt.target.closest(".option").dataset.index, 1);
+      changed();
       return draw();
   }
 }

@@ -6,7 +6,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') bail('Nothing to delete.', 405);
 $name = safe_name(post_str('filename'));
 $poll = load_poll($name);
 if (!$poll) bail('Sorry, could not find that poll', 404);
-if (!poll_password_ok($name, $poll, post_str('password'))) bail('Incorrect password', 403);
+if (!is_unlocked($name, $poll)) bail('Please unlock this poll from its results page first.', 403);
 
 // Checkboxes are named after the result file, "abcdefgh.json". PHP turns the "." in a
 // POST field name into "_", so map them back.

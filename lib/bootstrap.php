@@ -10,6 +10,7 @@ $CONFIG = require $configFile;
 
 require_once __DIR__ . '/storage.php';
 require_once __DIR__ . '/polls.php';
+require_once __DIR__ . '/unlock.php';
 require_once __DIR__ . '/page.php';
 
 function data_path(string $rel): string
@@ -45,12 +46,23 @@ function base_path(): string
     return '/';
 }
 
+function is_https(): bool
+{
+    return !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+}
+
+// Send the browser to a path inside the app and stop.
+function redirect(string $rel): void
+{
+    header('Location: ' . base_path() . $rel, true, 303);
+    exit;
+}
+
 // Full URL for a path inside the app, e.g. app_url('view/?mypoll').
 function app_url(string $rel = ''): string
 {
-    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
     $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    return ($https ? 'https' : 'http') . '://' . $host . base_path() . $rel;
+    return (is_https() ? 'https' : 'http') . '://' . $host . base_path() . $rel;
 }
 
 // Request helpers (always strings).
