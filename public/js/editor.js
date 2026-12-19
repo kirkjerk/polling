@@ -57,6 +57,7 @@ function showStatus(html) {
   document.getElementById("savestatus").innerHTML = html;
 }
 
+// Saving goes to the "Poll saved!" page. If it fails, stay here with the edits intact.
 async function save() {
   const checked = (id) => (document.getElementById(id).checked ? "1" : "");
   const body = new FormData();
@@ -65,7 +66,7 @@ async function save() {
   body.set("adminview", checked("adminview"));
   body.set("closed", checked("closed"));
 
-  unsaved = false; // anything typed while this is saving sets it again
+  unsaved = false; // so leaving for the saved page doesn't warn
   showStatus("Saving...");
   let error;
   try {
@@ -81,7 +82,7 @@ async function save() {
       ? `Not saved. <a href="" target="_blank">Unlock this poll again</a>, then come back and save.`
       : `Not saved. ${escapeHtml(error)}`);
   } else {
-    showStatus(unsaved ? "Unsaved changes" : "Saved");
+    location.href = `../saved/?${pollName}`;
   }
 }
 

@@ -6,14 +6,9 @@ $poll = load_poll($name);
 if (!$poll) redirect($name === '' ? 'new/' : "new/?$name");
 require_unlock($name, $poll, "edit/?$name", 'To edit this poll, enter its admin password.');
 
-$url = app_url("?$name");
 print_top("edit $name");
 ?>
 <h1><?= h($name) ?></h1>
-
-<p>Share this link: <a href="<?= h($url) ?>"><?= h($url) ?></a>
-    <button type="button" class="textbutton" onclick="navigator.clipboard.writeText(<?= h(js_json($url)) ?>); this.textContent = 'copied!'">copy link</button></p>
-<p class="links"><a href="../view/?<?= h($name) ?>">See results</a> <a href="../new/?copy=<?= h($name) ?>">Copy this poll</a></p>
 
 <p>This is how your poll will look. Tap an item to change it, or drag &#x2630; to move it.</p>
 

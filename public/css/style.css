@@ -242,6 +242,14 @@ label.summary {
 .links a {
   margin-right: 16px;
 }
+.next {
+  margin-top: 32px;
+  padding: 0;
+  list-style: none;
+}
+.next li {
+  margin-bottom: 16px;
+}
 .error {
   color: #b00020;
 }
