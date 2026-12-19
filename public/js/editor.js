@@ -17,6 +17,7 @@ const icons = {
 let pollName = "";
 let entries = [];  // the poll's items, in order
 let unsaved = false;
+const hasMouse = matchMedia("(hover: hover)").matches;
 let openId = null; // id of the question being edited, if any
 
 function startEditor(name, items) {
@@ -109,7 +110,6 @@ function draw() {
       onEnd: (evt) => {
         q.options.splice(evt.newIndex, 0, q.options.splice(evt.oldIndex, 1)[0]);
         changed();
-        draw();
       },
     });
   }
@@ -127,12 +127,7 @@ function editForm(q) {
     html += `<textarea data-field="text" rows="4" placeholder="Text to show">${escapeHtml(q.text)}</textarea>`;
   }
   if (has("options")) {
-    html += `<div class="options">` + q.options.map((o, i) => `<div class="option" data-index="${i}">
-        <span class="drag-handle" title="drag to move">&#x2630;</span>
-        <input data-field="option" placeholder="Choice" value="${escapeHtml(o.caption)}">
-        ${has("colors") ? colorSelect(o.color) : ""}
-        <button type="button" class="iconbutton" data-do="deleteOption" aria-label="delete choice" title="delete choice">${icons.trash}</button>
-      </div>`).join("") + `</div>`;
+    html += `<div class="options">${q.options.map((o) => optionRow(q, o)).join("")}</div>`;
     html += `<button type="button" class="textbutton" data-do="addOption">+ add choice</button>`;
     if (q.type === "ranked-choice-voting") {
       html += `<small>Each voter will see these in a random order.</small>`;
@@ -145,6 +140,15 @@ function editForm(q) {
   return html + `<div class="cardbuttons">
       <button type="button" class="iconbutton" data-do="delete">${icons.trash} Delete item</button>
       <button type="button" class="primary" data-do="close">Done</button>
+    </div>`;
+}
+
+function optionRow(q, o) {
+  return `<div class="option">
+      <span class="drag-handle" title="drag to move">&#x2630;</span>
+      <input data-field="option" placeholder="Choice" value="${escapeHtml(o.caption)}">
+      ${questionTypes[q.type].fields.includes("colors") ? colorSelect(o.color) : ""}
+      <button type="button" class="iconbutton" data-do="deleteOption" aria-label="delete choice" title="delete choice">${icons.trash}</button>
     </div>`;
 }
 
@@ -171,13 +175,23 @@ function dropBlankChoices() {
   if (filled.length > 0) q.options = filled;
 }
 
-function openQuestion(id) {
+// Open an item for editing, or pass null to just close the open one.
+function openQuestion(id, isNew = false) {
+  // Items above may grow or shrink, so keep the one you tapped at the same spot on the screen.
+  const anchor = `.card[data-id="${id ?? openId}"]`;
+  const before = document.querySelector(anchor)?.getBoundingClientRect().top;
+
   dropBlankChoices();
   openId = id;
   draw();
-  const card = document.querySelector(".card.open");
-  card?.querySelector("input, textarea")?.focus();
-  card?.scrollIntoView({ block: "nearest" });
+
+  const card = document.querySelector(anchor);
+  if (!card) return;
+  if (before !== undefined) window.scrollBy(0, card.getBoundingClientRect().top - before);
+
+  // On a touch screen, focusing brings up the keyboard, so only do that for a new item.
+  if (id && (isNew || hasMouse)) card.querySelector("input, textarea")?.focus({ preventScroll: hasMouse });
+  card.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 // The "Add item" button opens a dialog with an example of each type to choose from.
@@ -209,7 +223,7 @@ function addQuestion(type) {
   if (fields.includes("options")) q.options = [newOption(), newOption()];
   entries.push(q);
   changed();
-  openQuestion(q.id);
+  openQuestion(q.id, true);
 }
 
 // Show "Item deleted. Undo" for 10 seconds. Only the latest delete can be undone.
@@ -236,7 +250,7 @@ function onInput(evt) {
   changed();
   const el = evt.target;
   const q = entries.find((q) => q.id === openId);
-  const option = q?.options?.[el.closest(".option")?.dataset.index];
+  const option = q?.options?.[optionIndex(el)];
 
   switch (el.dataset.field) {
     case "caption": q.caption = el.value; break;
@@ -254,20 +268,35 @@ function onKey(evt) {
   if (evt.target.value.trim() === "") return;
 
   const q = entries.find((q) => q.id === openId);
-  const next = Number(evt.target.closest(".option").dataset.index) + 1;
+  const next = optionIndex(evt.target) + 1;
   if (q.options[next]?.caption === "") focusOption(next);
   else addOption(q, next);
 }
 
+// These change just the one row. Redrawing the rest would make the keyboard bounce on a phone.
 function addOption(q, index) {
-  q.options.splice(index, 0, newOption());
+  const option = newOption();
+  q.options.splice(index, 0, option);
+  const list = document.querySelector(".card.open .options");
+  if (index < list.children.length) list.children[index].insertAdjacentHTML("beforebegin", optionRow(q, option));
+  else list.insertAdjacentHTML("beforeend", optionRow(q, option));
   changed();
-  draw();
   focusOption(index);
+}
+
+function deleteOption(q, el) {
+  q.options.splice(optionIndex(el), 1);
+  el.closest(".option").remove();
+  changed();
 }
 
 function focusOption(index) {
   document.querySelectorAll(".card.open .option input")[index].focus();
+}
+
+// Which choice an element belongs to (-1 if none).
+function optionIndex(el) {
+  return [...document.querySelectorAll(".card.open .option")].indexOf(el.closest(".option"));
 }
 
 function onClick(evt) {
@@ -289,8 +318,6 @@ function onClick(evt) {
     case "addOption":
       return addOption(q, q.options.length);
     case "deleteOption":
-      q.options.splice(evt.target.closest(".option").dataset.index, 1);
-      changed();
-      return draw();
+      return deleteOption(q, evt.target);
   }
 }
