@@ -32,16 +32,17 @@ print_top($name !== '' ? "edit $name" : 'new poll');
 
 <div id="questions"></div>
 
-<p><b>Add:</b> <span id="adders"></span></p>
+<h2>Add a question</h2>
+<div id="adders"></div>
 
 <form id="saveform" action="../save/" method="POST">
     <input type="hidden" id="guts" name="guts">
     <h2>Save poll</h2>
-    <p><label>poll name: <input name="name" value="<?= h($name) ?>" required></label></p>
-    <p><label>admin password: <input name="password" type="password" required></label></p>
+    <p><label>Poll name<br><input name="name" value="<?= h($name) ?>" required></label></p>
+    <p><label>Admin password<br><input name="password" type="password" required></label></p>
     <p><label><input name="adminview" type="checkbox" <?= !empty($poll['adminview']) ? 'checked' : '' ?>> Only admin can see results</label></p>
     <p><label><input name="closed" type="checkbox" <?= !empty($poll['closed']) ? 'checked' : '' ?>> Poll is closed</label></p>
-    <button>save poll</button>
+    <button class="primary">Save poll</button>
 </form>
 
 <script src="../js/editor.js"></script>

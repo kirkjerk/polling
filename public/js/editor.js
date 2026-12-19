@@ -6,6 +6,14 @@ const colors = [
   "pink", "brown", "black", "gray", "cyan", "teal", "magenta",
 ];
 
+// Outline icons. They take the color of the text around them.
+const icon = (paths) =>
+  `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const icons = {
+  trash: icon('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'),
+  pencil: icon('<path d="M4 20l1-5L16 4l4 4L9 19z"/>'),
+};
+
 let entries = [];  // the poll's questions, in order
 let openId = null; // id of the question being edited, if any
 
@@ -23,7 +31,7 @@ function startEditor(poll) {
 
   const adders = document.getElementById("adders");
   adders.innerHTML = Object.entries(questionTypes)
-    .map(([type, t]) => `<button type="button" data-type="${type}">${t.label}</button>`).join(" ");
+    .map(([type, t]) => `<button type="button" data-type="${type}">+ ${t.label}</button>`).join("");
   adders.addEventListener("click", (evt) => {
     if (evt.target.dataset.type) addQuestion(evt.target.dataset.type);
   });
@@ -43,7 +51,7 @@ function draw() {
     return `<div class="card ${open ? "open" : ""}" data-id="${q.id}">
       <span class="drag-handle move" title="drag to move">&#x2630;</span>
       <div class="cardbody">${open ? editForm(q) : `<div inert>${displayQuestion(q)}</div>`}</div>
-      ${open ? "" : `<button type="button" data-do="open">edit</button>`}
+      ${open ? "" : `<button type="button" class="iconbutton" data-do="open" aria-label="edit" title="edit">${icons.pencil}</button>`}
     </div>`;
   }).join("");
 }
@@ -51,7 +59,7 @@ function draw() {
 function editForm(q) {
   const type = questionTypes[q.type];
   const has = (field) => type?.fields.includes(field);
-  let html = `<b>${type ? type.label : escapeHtml(q.type)}</b>`;
+  let html = `<div class="cardtype">${type ? type.label : escapeHtml(q.type)}</div>`;
 
   if (has("caption")) {
     html += `<input data-field="caption" placeholder="${has("options") ? "Question" : "Caption"}" value="${escapeHtml(q.caption)}">`;
@@ -63,18 +71,17 @@ function editForm(q) {
     html += q.options.map((o, i) => `<div class="option" data-index="${i}">
         <input data-field="option" placeholder="Choice" value="${escapeHtml(o.caption)}">
         ${has("colors") ? colorSelect(o.color) : ""}
-        <button type="button" data-do="deleteOption" aria-label="remove choice">x</button>
+        <button type="button" class="iconbutton" data-do="deleteOption" aria-label="delete choice" title="delete choice">${icons.trash}</button>
       </div>`).join("");
-    html += `<button type="button" data-do="addOption">add choice</button>`;
+    html += `<button type="button" class="textbutton" data-do="addOption">+ add choice</button>`;
   }
   if (has("required")) {
     html += `<label><input type="checkbox" data-field="required" ${q.required ? "checked" : ""}> Required</label>`;
   }
 
   return html + `<div class="cardbuttons">
-      <button type="button" data-do="close">done</button>
-      <button type="button" data-do="copy">copy</button>
-      <button type="button" data-do="delete">delete</button>
+      <button type="button" class="primary" data-do="close">Done</button>
+      <button type="button" class="iconbutton" data-do="delete">${icons.trash} Delete question</button>
     </div>`;
 }
 
@@ -138,17 +145,12 @@ function onClick(evt) {
   const q = entries[index];
   if (q.id !== openId) return openQuestion(q.id); // a tap anywhere on a closed card opens it
 
-  switch (evt.target.dataset.do) {
+  switch (evt.target.closest("[data-do]")?.dataset.do) {
     case "close":
       return openQuestion(null);
     case "delete":
       entries.splice(index, 1);
       return openQuestion(null);
-    case "copy": {
-      const copy = { ...structuredClone(q), id: newId() };
-      entries.splice(index + 1, 0, copy);
-      return openQuestion(copy.id);
-    }
     case "addOption":
       q.options.push(newOption());
       draw();

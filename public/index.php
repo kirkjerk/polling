@@ -14,7 +14,7 @@ if ($name === '') {
     <p>No account or signup needed! Just add the questions, pick a poll name, set an admin password, and get a shareable link.</p>
 
     <form action="edit/" method="GET">
-        <button>make a new poll</button>
+        <button class="primary">Make a new poll</button>
     </form>
 
     <h2>Overview video:</h2>
@@ -36,7 +36,7 @@ print_top();
 <form method="POST" action="record/">
     <input type="hidden" name="_id" value="<?= h($name) ?>">
     <div id="poll"></div>
-    <br><br><button>Submit Response</button>
+    <button class="primary">Submit Response</button>
 </form>
 <script>
     drawPoll(<?= js_json($poll['entries'] ?? []) ?>);
