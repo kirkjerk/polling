@@ -86,20 +86,20 @@ function getTalliesForEntry(entry, tallies, total) {
   return `<th>${buf}</th>`;
 }
 
-// Instant-runoff: each round, count every ballot for its highest-ranked candidate still
-// in the running. A majority wins; otherwise drop the last-place candidate(s) and repeat.
+// Instant-runoff: each round, count every ballot for its highest-ranked choice still in the
+// running. A majority wins; otherwise drop the last-place choice and go again.
+// Only one choice is dropped per round, because dropping several can change who wins.
 // ballots: arrays of option ids, most preferred first. Returns [result, explanation].
 function instantRunoffVoting(ids, ballots, id2Caption) {
   const cap = (id) => id2Caption[id] ?? "???";
+  ballots = ballots.map((ballot) => ballot.filter((id) => ids.includes(id))); // skip deleted options
   let remaining = [...ids];
   let explain = "";
-  let round = 0;
 
+  if (ids.length == 0) return ["no candidates", ""];
   if (ballots.length == 0) return ["no votes", "No votes yet.\n"];
 
-  while (remaining.length > 0) {
-    explain += `Round ${++round}\n`;
-
+  for (let round = 1; ; round++) {
     const count = {};
     remaining.forEach((id) => (count[id] = 0));
     ballots.forEach((ballot) => {
@@ -107,29 +107,46 @@ function instantRunoffVoting(ids, ballots, id2Caption) {
       if (choice) count[choice]++;
     });
     const sorted = [...remaining].sort((a, b) => count[b] - count[a]);
-    explain += "Vote count: " + sorted.map((id) => `${cap(id)}(${count[id]})`).join(", ") + "\n";
+    explain += `Round ${round}\nVote count: ` + sorted.map((id) => `${cap(id)}(${count[id]})`).join(", ") + "\n";
 
-    const totalVotes = remaining.reduce((sum, id) => sum + count[id], 0);
     const leader = sorted[0];
+    const totalVotes = remaining.reduce((sum, id) => sum + count[id], 0);
     if (count[leader] > totalVotes / 2) {
       explain += `${cap(leader)} wins with more than 50% of the votes!\n`;
       return [cap(leader), explain];
     }
 
-    const minVotes = Math.min(...remaining.map((id) => count[id]));
+    const minVotes = count[sorted[sorted.length - 1]];
     const lowest = remaining.filter((id) => count[id] == minVotes);
+    const [loser, reason] = breakTie(lowest, ballots, ids.length);
 
-    // Everyone left is tied: it's a tie between all of them.
-    if (lowest.length == remaining.length) {
+    // Everyone left is tied and nothing separates them: call it a tie.
+    if (!loser && lowest.length == remaining.length) {
       const names = remaining.map(cap).join(" and ");
       explain += `It's a tie between ${names}!\n`;
       return [`tie: ${names}`, explain];
     }
 
-    remaining = remaining.filter((id) => !lowest.includes(id));
-    explain += `Removing ${lowest.map(cap).join(", ")} and transferring their votes\n`;
+    const dropped = loser ?? lowest[lowest.length - 1];
+    if (lowest.length > 1) {
+      explain += `Tied for last: ${lowest.map(cap).join(", ")}. ` +
+        `${cap(dropped)} goes out: ${loser ? reason : "still tied, so the one listed last in the poll"}\n`;
+    }
+    explain += `Removing ${cap(dropped)} and transferring their votes\n`;
+    remaining = remaining.filter((id) => id != dropped);
   }
-  return ["no candidates", explain];
+}
+
+// Of the choices tied for last, find the one to drop: fewest 1st choices on the original
+// ballots, then fewest 2nd choices, and so on. Returns [id, reason], or [null] if still tied.
+function breakTie(tied, ballots, places) {
+  for (let place = 0; place < places && tied.length > 1; place++) {
+    const votes = (id) => ballots.filter((ballot) => ballot[place] == id).length;
+    const fewest = Math.min(...tied.map(votes));
+    tied = tied.filter((id) => votes(id) == fewest);
+    if (tied.length == 1) return [tied[0], `fewest #${place + 1} votes (${fewest})`];
+  }
+  return tied.length == 1 ? [tied[0], ""] : [null];
 }
 
 function toggleDeletes(wasOpen) {
