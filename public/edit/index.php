@@ -31,6 +31,7 @@ print_top($name !== '' ? "edit $name" : 'new poll');
 <p>This is how your poll will look. Tap a question to change it, or drag &#x2630; to move it.</p>
 
 <div id="questions"></div>
+<div id="undo" role="status" hidden>Question deleted. <button type="button" class="textbutton">Undo</button></div>
 
 <h2>Add a question</h2>
 <div id="adders"></div>

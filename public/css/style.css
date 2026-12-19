@@ -138,6 +138,21 @@ label.summary {
   padding: 8px 4px;
   font: inherit;
 }
+#undo {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 16px;
+  border-radius: 6px;
+  background-color: #333;
+  color: white;
+  white-space: nowrap;
+}
+#undo button {
+  margin-left: 8px;
+  color: white;
+}
 #adders {
   display: flex;
   flex-wrap: wrap;

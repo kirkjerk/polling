@@ -118,6 +118,20 @@ function addQuestion(type) {
   openQuestion(q.id);
 }
 
+// Show "Question deleted. Undo" for 10 seconds. Only the latest delete can be undone.
+let undoTimer;
+function offerUndo(q, index) {
+  const bar = document.getElementById("undo");
+  bar.hidden = false;
+  bar.querySelector("button").onclick = () => {
+    bar.hidden = true;
+    entries.splice(index, 0, q);
+    openQuestion(q.id);
+  };
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(() => (bar.hidden = true), 10000);
+}
+
 function newOption() {
   return { id: newId(), caption: "", color: "white" };
 }
@@ -150,7 +164,8 @@ function onClick(evt) {
       return openQuestion(null);
     case "delete":
       entries.splice(index, 1);
-      return openQuestion(null);
+      openQuestion(null);
+      return offerUndo(q, index);
     case "addOption":
       q.options.push(newOption());
       draw();
