@@ -6,6 +6,7 @@
 - ranked choice: options are shuffled for each voter, but someone who never touches it still sends a (random) ranking; maybe let them skip it
 
 ## later
-- slider item
-- comments from other people on existing responses
 - "my polls": list the polls this browser has unlocked (the session already knows them), with a way to lock them again
+
+## maybe
+- slider item (mostly a fancier set of numbered radio buttons)

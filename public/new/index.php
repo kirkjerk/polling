@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Please use some letters or numbers in the name.';
     } elseif ($password === '') {
         $error = 'Please pick an admin password.';
-    } elseif (!create_poll($name, $password, $entries, !empty($source['adminview']))) {
+    } elseif (!create_poll($name, $password, $entries, $source ?? [])) {
         $error = "There's already a poll called $name. Please pick another name.";
     } else {
         unlock($name);

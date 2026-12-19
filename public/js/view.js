@@ -11,14 +11,17 @@ function showResults() {
   const keys = Object.keys(results);
   keys.sort((a, b) => results[a]._time - results[b]._time);
 
-  let buf = "<thead><tr>" + poll.entries.map(getHeaderForEntry).join("") + "<th class='delete'>delete</th></tr></thead>";
+  let buf = "<thead><tr>" + poll.entries.map(getHeaderForEntry).join("") +
+    (poll.comments ? "<th>Comments</th>" : "") + "<th class='delete'>delete</th></tr></thead>";
   buf += "<tbody>";
   keys.forEach((key) => {
     const res = results[key];
     buf += "<tr>" + poll.entries.map((entry) => getResponseForEntry(entry, res, tallies)).join("") +
+      (poll.comments ? `<td>${commentButton(key)}</td>` : "") +
       `<td class='delete'><input type='checkbox' name='${escapeHtml(key)}'></td></tr>`;
   });
-  buf += "<tr>" + poll.entries.map((entry) => getTalliesForEntry(entry, tallies, keys.length)).join("") + "</tr>";
+  buf += "<tr>" + poll.entries.map((entry) => getTalliesForEntry(entry, tallies, keys.length)).join("") +
+    (poll.comments ? "<th></th>" : "") + "</tr>";
   buf += "</tbody>";
   table.innerHTML = buf;
 }

@@ -6,14 +6,6 @@ const colors = [
   "pink", "brown", "black", "gray", "cyan", "teal", "magenta",
 ];
 
-// Outline icons. They take the color of the text around them.
-const icon = (paths) =>
-  `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
-const icons = {
-  trash: icon('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'),
-  pencil: icon('<path d="M4 20l1-5L16 4l4 4L9 19z"/>'),
-};
-
 let pollName = "";
 let entries = [];  // the poll's items, in order
 let unsaved = false;
@@ -67,6 +59,7 @@ async function save() {
   body.set("name", pollName);
   body.set("entries", JSON.stringify(entries));
   body.set("adminview", checked("adminview"));
+  body.set("comments", checked("comments"));
   body.set("closed", checked("closed"));
 
   unsaved = false; // so leaving for the saved page doesn't warn

@@ -82,6 +82,15 @@ const questionTypes = {
 
 // ---- helpers ----
 
+// Outline icons. They take the color of the text around them.
+const icon = (paths) =>
+  `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const icons = {
+  trash: icon('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'),
+  pencil: icon('<path d="M4 20l1-5L16 4l4 4L9 19z"/>'),
+  comment: icon('<path d="M4 5h16v11H11l-5 4v-4H4z"/>'),
+};
+
 function escapeHtml(value) {
   return String(value ?? "")
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")

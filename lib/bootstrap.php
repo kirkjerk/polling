@@ -10,6 +10,7 @@ $CONFIG = require $configFile;
 
 require_once __DIR__ . '/storage.php';
 require_once __DIR__ . '/polls.php';
+require_once __DIR__ . '/comments.php';
 require_once __DIR__ . '/unlock.php';
 require_once __DIR__ . '/page.php';
 
@@ -63,6 +64,15 @@ function app_url(string $rel = ''): string
 {
     $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
     return (is_https() ? 'https' : 'http') . '://' . $host . base_path() . $rel;
+}
+
+// Send JSON and stop, for pages called by fetch().
+function answer(array $data, int $status = 200): void
+{
+    http_response_code($status);
+    header('Content-Type: application/json');
+    echo json_encode($data);
+    exit;
 }
 
 // Request helpers (always strings).

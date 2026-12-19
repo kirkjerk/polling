@@ -1,8 +1,9 @@
 <?php
 // Polls and their responses, stored as JSON files.
 //
-// data/meta/<name>.json            { entries: [...], password, adminview, closed }
+// data/meta/<name>.json            { entries: [...], password, adminview, comments, closed }
 // data/results/<name>/<id>.json    { <entryId>: value, ..., _time }
+// data/comments/                   see comments.php
 // data/sessions/                   which polls each browser has unlocked (see unlock.php)
 //
 // This is the same layout the pre-Puckish version used, so old data copies straight in.
@@ -114,14 +115,15 @@ function clean_entries($entries): array
 }
 
 // Returns false if the name is taken.
-function create_poll(string $name, string $pw, array $entries, bool $adminview): bool
+function create_poll(string $name, string $pw, array $entries, array $settings): bool
 {
-    return with_lock(data_path('meta/.lock'), function () use ($name, $pw, $entries, $adminview) {
+    return with_lock(data_path('meta/.lock'), function () use ($name, $pw, $entries, $settings) {
         if (is_file(meta_path($name))) return false;
         write_json(meta_path($name), [
             'entries' => $entries,
             'password' => hash_poll_password($pw),
-            'adminview' => $adminview,
+            'adminview' => !empty($settings['adminview']),
+            'comments' => !empty($settings['comments']),
             'closed' => false,
         ]);
         if (!is_dir(results_dir($name))) mkdir(results_dir($name), 0775, true);
@@ -129,14 +131,11 @@ function create_poll(string $name, string $pw, array $entries, bool $adminview):
     });
 }
 
-function update_poll(string $name, array $entries, bool $adminview, bool $closed): void
+// $settings: adminview, comments and closed, each true or false
+function update_poll(string $name, array $entries, array $settings): void
 {
-    with_lock(data_path('meta/.lock'), function () use ($name, $entries, $adminview, $closed) {
-        $poll = load_poll($name);
-        $poll['entries'] = $entries;
-        $poll['adminview'] = $adminview;
-        $poll['closed'] = $closed;
-        write_json(meta_path($name), $poll);
+    with_lock(data_path('meta/.lock'), function () use ($name, $entries, $settings) {
+        write_json(meta_path($name), [...load_poll($name), 'entries' => $entries, ...$settings]);
     });
 }
 
@@ -176,13 +175,21 @@ function add_result(string $name, array $poll, array $post): void
     write_json($path, $result);
 }
 
+function valid_result_file(string $file): bool
+{
+    return preg_match('/^[a-z]{8}\.json$/D', $file) === 1;
+}
+
+// Deletes the responses' comments too.
 function delete_results(string $name, array $files): int
 {
     $count = 0;
     foreach ($files as $file) {
-        if (!preg_match('/^[a-z]{8}\.json$/', $file)) continue;
+        if (!valid_result_file($file)) continue;
         $path = results_dir($name) . '/' . $file;
         if (is_file($path) && unlink($path)) $count++;
+        $comments = comments_path($name, $file);
+        if (is_file($comments)) unlink($comments);
     }
     return $count;
 }

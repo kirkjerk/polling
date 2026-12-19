@@ -26,6 +26,7 @@ print_top("edit $name");
 <div id="settings">
     <h2>Settings</h2>
     <p><label><input id="adminview" type="checkbox" <?= !empty($poll['adminview']) ? 'checked' : '' ?>> Only admin can see results</label></p>
+    <p><label><input id="comments" type="checkbox" <?= !empty($poll['comments']) ? 'checked' : '' ?>> Allow comments on responses</label></p>
     <p><label><input id="closed" type="checkbox" <?= !empty($poll['closed']) ? 'checked' : '' ?>> Poll is closed</label></p>
 </div>
 

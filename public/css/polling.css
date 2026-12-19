@@ -218,8 +218,8 @@ label.summary {
   margin: 16px auto 0;
 }
 
-/* the "Add item" picker */
-#picker {
+/* popups: the "Add item" picker and comments */
+dialog {
   width: 640px;
   max-width: calc(100vw - 24px);
   box-sizing: border-box;
@@ -227,16 +227,18 @@ label.summary {
   border: 1px solid #999;
   border-radius: 8px;
 }
-#picker::backdrop {
+dialog::backdrop {
   background-color: rgb(0 0 0 / 50%);
 }
-#picker h2 {
+dialog h2 {
   margin: 0 0 12px;
+  overflow-wrap: anywhere;
 }
 #picker .sample h2 {
   margin: 0;
 }
-#cancelpick {
+#cancelpick,
+#closecomments {
   display: block;
   margin: 0 auto;
 }
@@ -449,6 +451,27 @@ html:has(#savebar) {
 }
 footer {
     margin-top:48px;   
+}
+
+/* comments (view/) */
+#commentbox {
+  max-width: min(480px, calc(100vw - 24px));
+}
+#commentform {
+  margin-top: 20px;
+}
+.comment {
+  padding: 8px 0;
+  border-bottom: 1px solid #ccc;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.commentmeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #666;
+  font-size: 14px;
 }
 
 /* results table (view/) */

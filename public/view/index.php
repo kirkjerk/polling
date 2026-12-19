@@ -16,6 +16,15 @@ $unlocked = is_unlocked($name, $poll);
 print_top("results: $name");
 ?>
 <script src="../js/view.js"></script>
+<?php if (!empty($poll['comments'])): ?>
+<script src="../js/comments.js"></script>
+<script>
+    const pollName = <?= js_json($name) ?>;
+    const isAdmin = <?= js_json($unlocked) ?>;
+    const comments = <?= js_json((object) load_comments($name)) ?>;
+    document.addEventListener('DOMContentLoaded', setUpComments);
+</script>
+<?php endif; ?>
 <script>
     const results = <?= js_json((object) load_results($name)) ?>;
     const poll = <?= js_json(public_poll($poll)) ?>;
@@ -41,4 +50,18 @@ print_top("results: $name");
     <p class="links"><a href="?<?= h($name) ?>&amp;admin">Admin</a></p>
 <?php endif; ?>
 </form>
+
+<?php if (!empty($poll['comments'])): ?>
+<dialog id="commentbox" aria-labelledby="commenttitle">
+    <h2 id="commenttitle">Comments</h2>
+    <div id="commentlist"></div>
+    <form id="commentform">
+        <p><label class="field">Your name (optional)<input name="name" maxlength="60" autocomplete="name"></label></p>
+        <p><label class="field">Add a comment<textarea name="text" rows="3" maxlength="2000" required></textarea></label></p>
+        <p id="commenterror" class="error" role="alert"></p>
+        <button class="primary">Post comment</button>
+    </form>
+    <button type="button" id="closecomments" class="textbutton">Close</button>
+</dialog>
+<?php endif; ?>
 <?php print_footer();
