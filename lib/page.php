@@ -25,15 +25,18 @@ function print_top(string $title = ''): void
     <script src="<?= $base ?>js/questions.js"></script>
 </head>
 <body>
+<header>
+    <div class="headerline">
+        <a class="sitename" href="<?= $base ?>"><?= h($CONFIG['app_name']) ?></a>
+        <a class="tagline" href="<?= $base ?>">Make your own poll or survey</a>
+    </div>
+</header>
 <div class="content">
 <?php
 }
 
 function print_footer(): void
 {
-    $home = h(app_url());
-    $label = h(preg_replace('#^https?://#', '', rtrim(app_url(), '/')));
-    echo "<footer><i>Make your own poll or survey at <a href=\"$home\">$label</a></i></footer>\n";
     echo "</div>\n</body>\n</html>\n";
 }
 

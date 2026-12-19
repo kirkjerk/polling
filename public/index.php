@@ -5,11 +5,30 @@ $name = poll_name_from_query();
 
 // ---- home page ----
 if ($name === '') {
+    $mine = my_polls();
     print_top();
 ?>
-    <h1><?= h($CONFIG['app_name']) ?></h1>
+<?php if ($mine): ?>
+    <h1>My polls</h1>
+    <?php foreach ($mine as $pollname => $poll):
+        $pollname = (string) $pollname;
+        $count = count(load_results($pollname)); ?>
+    <div class="mypoll">
+        <div><a class="mypollname" href="?<?= h($pollname) ?>"><?= h($pollname) ?></a>
+            <small><?= $count ?> response<?= $count === 1 ? '' : 's' ?><?= !empty($poll['closed']) ? ', closed' : '' ?></small></div>
+        <div class="links">
+            <a href="edit/?<?= h($pollname) ?>">Edit</a>
+            <a href="view/?<?= h($pollname) ?>">Results</a>
+            <a href="new/?copy=<?= h($pollname) ?>">Copy</a>
+            <form action="lock/" method="POST"><button class="textbutton" name="name" value="<?= h($pollname) ?>">Lock</button></form>
+        </div>
+    </div>
+    <?php endforeach; ?>
+    <p><small>These are the polls you've made or unlocked in this browser. Locking one takes it off the list until you enter its password again.</small></p>
+<?php endif; ?>
 
-    <p>The quickest way to setup an online poll or survey.</p>
+    <?php $h = $mine ? 'h2' : 'h1'; // smaller if it's below "My polls" ?>
+    <<?= $h ?>>The quickest way to set up an online poll or survey</<?= $h ?>>
 
     <p>No account or signup needed! Just pick a poll name and an admin password, add the questions, and share the link.</p>
 

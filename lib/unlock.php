@@ -18,14 +18,16 @@ function start_session(): void
     session_save_path($dir);
     session_name('polling');
     session_cache_limiter('');
-    session_set_cookie_params([
-        'lifetime' => $seconds,
+    $cookie = [
         'path' => base_path(), // keeps staging and live apart
         'secure' => is_https(),
         'httponly' => true,
         'samesite' => 'Lax',   // other sites can't post as you
-    ]);
+    ];
+    session_set_cookie_params($cookie + ['lifetime' => $seconds]);
     session_start();
+    // PHP only sends the cookie once. Send it every time, so the 30 days count from your last visit.
+    setcookie('polling', session_id(), $cookie + ['expires' => time() + $seconds]);
 }
 
 // We remember the password hash, so an unlock only counts for the poll it was made for,
@@ -41,8 +43,30 @@ function is_unlocked(string $name, array $poll): bool
 function unlock(string $name): void
 {
     start_session();
-    session_regenerate_id(true); // also restarts the 30 days
+    session_regenerate_id(true);
     $_SESSION['polls'][$name] = load_poll($name)['password'];
+}
+
+function lock(string $name): void
+{
+    if (empty($_COOKIE['polling'])) return;
+    start_session();
+    unset($_SESSION['polls'][$name]);
+}
+
+// The polls this browser has unlocked, keyed by name.
+function my_polls(): array
+{
+    if (empty($_COOKIE['polling'])) return [];
+    start_session();
+    $out = [];
+    foreach (array_keys($_SESSION['polls'] ?? []) as $name) {
+        $name = (string) $name; // PHP turns a key like "2026" into a number
+        $poll = load_poll($name);
+        if ($poll && is_unlocked($name, $poll)) $out[$name] = $poll;
+    }
+    ksort($out, SORT_NATURAL | SORT_FLAG_CASE);
+    return $out;
 }
 
 // Carry on if this browser has unlocked the poll. Otherwise show a password form and stop.

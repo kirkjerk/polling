@@ -3,6 +3,7 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 body {
+  margin: 0;
   background-color: white;
   color: black;
   font-family: sans-serif;
@@ -10,9 +11,59 @@ body {
 a {
   color: black;
 }
-.content {
+.content,
+.headerline {
   max-width: 800px;
   margin: 0 auto;
+  padding: 0 12px;
+}
+.content {
+  padding-bottom: 48px;
+}
+header {
+  background-color: black;
+}
+.headerline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 16px;
+}
+header a {
+  padding: 12px 0;
+  color: white;
+  text-decoration: none;
+}
+header a:hover {
+  text-decoration: underline;
+}
+.sitename {
+  font-size: 20px;
+  font-weight: bold;
+}
+.tagline {
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* "My polls" on the home page */
+.mypoll {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #ccc;
+}
+.mypollname {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+.mypoll .links {
+  display: flex;
+  align-items: center;
 }
 iframe {
   max-width: 100%;
@@ -447,9 +498,6 @@ html:has(#savebar) {
 .magenta {
   background-color: #ec407a; /* Subtle magenta */
   color: white;
-}
-footer {
-    margin-top:48px;   
 }
 
 /* comments (view/) */
