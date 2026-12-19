@@ -134,6 +134,9 @@ function editForm(q) {
         <button type="button" class="iconbutton" data-do="deleteOption" aria-label="delete choice" title="delete choice">${icons.trash}</button>
       </div>`).join("") + `</div>`;
     html += `<button type="button" class="textbutton" data-do="addOption">+ add choice</button>`;
+    if (q.type === "ranked-choice-voting") {
+      html += `<small>Each voter will see these in a random order.</small>`;
+    }
   }
   if (has("required")) {
     html += `<label><input type="checkbox" data-field="required" ${q.required ? "checked" : ""}> Required</label>`;

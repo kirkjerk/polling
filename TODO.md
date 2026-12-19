@@ -3,7 +3,7 @@
 ## next
 - copying a poll works (new/?copy=name) but nothing links to it now; find it a home
 - editor: maybe move the two settings elsewhere, especially "Poll is closed"
-- ranked choice: someone who never touches it still votes for the order as listed; maybe require a drag, or let them skip it
+- ranked choice: options are shuffled for each voter, but someone who never touches it still sends a (random) ranking; maybe let them skip it
 
 ## later
 - slider item

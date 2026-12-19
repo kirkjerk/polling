@@ -120,16 +120,32 @@ function displayQuestion(q) {
 
 function drawPoll(entries) {
   const dom = document.getElementById("poll");
-  dom.innerHTML = entries.map((q) => `<div class="question">${displayQuestion(q)}</div>`).join("");
+  dom.innerHTML = entries.map((q) => {
+    // Each voter gets ranked choices in a random order, so being listed first is no advantage.
+    if (q.type === "ranked-choice-voting") q = { ...q, options: shuffled(q.options) };
+    return `<div class="question">${displayQuestion(q)}</div>`;
+  }).join("");
 
-  dom.querySelectorAll(".ranking").forEach((list) => {
-    const input = list.parentElement.querySelector("input[type=hidden]");
-    new Sortable(list, {
-      animation: 150,
-      handle: ".drag-handle", // so you can still scroll by touching the list
-      onEnd: () => {
-        input.value = [...list.children].map((li) => li.dataset.id).join(",");
-      },
+  const rankings = dom.querySelectorAll(".ranking");
+  rankings.forEach((list) => {
+    // only the handle drags, so you can still scroll by touching the list
+    new Sortable(list, { animation: 150, handle: ".drag-handle" });
+  });
+
+  // Read the rankings off the page at the last moment, so what's sent is what the voter sees.
+  dom.closest("form").addEventListener("submit", () => {
+    rankings.forEach((list) => {
+      list.parentElement.querySelector("input[type=hidden]").value =
+        [...list.children].map((li) => li.dataset.id).join(",");
     });
   });
+}
+
+function shuffled(items) {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
 }
