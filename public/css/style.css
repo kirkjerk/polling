@@ -177,6 +177,10 @@ label.summary {
 #picker .sample h2 {
   margin: 0;
 }
+#cancelpick {
+  display: block;
+  margin: 0 auto;
+}
 #samples {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
